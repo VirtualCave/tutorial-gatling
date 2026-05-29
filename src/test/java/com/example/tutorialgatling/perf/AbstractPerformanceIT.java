@@ -156,10 +156,6 @@ abstract class AbstractPerformanceIT {
         return buildLoadProperties(atOnceUsers, rampUsers, rampSeconds, iterationsPerUser, pauseMinMillis, pauseMaxMillis);
     }
 
-    protected Map<String, String> heavyLoadProperties() {
-        // Alias por compatibilidad con código previo.
-        return baselineLoadProperties();
-    }
 
     private Map<String, String> buildLoadProperties(
             int atOnceUsers,

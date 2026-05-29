@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1.7
+
+FROM maven:3.9.11-eclipse-temurin-25 AS maven-dist
+
+FROM ghcr.io/graalvm/native-image-community:25 AS deps
+WORKDIR /workspace
+COPY --from=maven-dist /usr/share/maven /usr/share/maven
+COPY --from=maven-dist /usr/bin/mvn /usr/bin/mvn
+ENV MAVEN_HOME=/usr/share/maven
+ENV MAVEN_CONFIG=/root/.m2
+ENV PATH="${MAVEN_HOME}/bin:${PATH}"
+COPY pom.xml .
+RUN --mount=type=cache,target=/root/.m2 --mount=type=cache,target=/root/.cache mvn -q -T 1C -Pnative -DquickBuild=true -Dmaven.test.skip=true dependency:go-offline
+
+FROM deps AS build
+COPY src/main ./src/main
+RUN --mount=type=cache,target=/root/.m2 --mount=type=cache,target=/root/.cache mvn -q -T 1C -Pnative -DquickBuild=true -Dmaven.test.skip=true native:compile
+
+FROM debian:bookworm-slim
+WORKDIR /app
+COPY --from=build /workspace/target/tutorial-gatling /app/tutorial-gatling
+EXPOSE 8080
+ENTRYPOINT ["/app/tutorial-gatling", "--spring.profiles.active=native-vt"]
+

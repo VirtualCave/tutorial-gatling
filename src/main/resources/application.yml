@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: tutorial-gatling
+  mvc:
+    async:
+      request-timeout: 10000ms
+  threads:
+    virtual:
+      enabled: false
+
+# ── Simulación de base de datos ──────────────────────────────────────────────
+# Ajusta estos valores para controlar la presión en los tests de rendimiento.
+# El pool-size es la palanca principal: valores bajos exponen la diferencia
+# entre virtual threads (no bloquean OS-threads esperando el semáforo)
+# y threads clásicos (bloquean el OS-thread, limitando el throughput).
+app:
+  db:
+    pool-size: 1000              # evitar cuello de botella artificial del pool
+    pool-timeout-ms: 3000        # tolera espera de conexion en picos
+    read-base-ms: 12             # latencia base de lectura por PK (ms)
+    read-jitter-ms: 10           # jitter adicional en lecturas (ms)
+    write-base-ms: 20            # latencia base de escritura (ms)
+    write-jitter-ms: 16          # jitter adicional en escrituras (ms)
+    list-base-ms: 25             # latencia base de un SELECT paginado (ms)
+    list-per-row-micros: 150     # us adicionales por fila en un LIST
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,threaddump,heapdump
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8080
+  tomcat:
+    connection-timeout: 10000ms
+
+logging:
+  level:
+    root: INFO

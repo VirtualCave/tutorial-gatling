@@ -85,7 +85,8 @@
                 <version>3.5.2</version>
                 <configuration>
                     <includes>
-                        <include>**/*PerformanceIT.java</include>
+                        <include>**/*BaselinePerformanceIT.java</include>
+                        <include>**/*StressPerformanceIT.java</include>
                     </includes>
                 </configuration>
                 <executions>
@@ -94,6 +95,28 @@
                             <goal>integration-test</goal>
                             <goal>verify</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.3.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-comparativa-baseline-stress</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>com.example.tutorialgatling.perf.ComparativaReportGenerator</mainClass>
+                            <arguments>
+                                <argument>${project.basedir}/benchmarks</argument>
+                                <argument>${project.basedir}/benchmarks/comparativa-baseline-stress.md</argument>
+                            </arguments>
+                            <classpathScope>test</classpathScope>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -120,4 +143,3 @@
     </profiles>
 
 </project>
-

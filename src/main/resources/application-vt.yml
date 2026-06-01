@@ -3,3 +3,27 @@ spring:
     virtual:
       enabled: true
 
+# ── Tomcat: backpressure explícito para Virtual Threads ──────────────────────
+# Con VT, Tomcat no usa pool de OS-threads → no hay límite natural de admisión.
+# max-connections actúa como válvula de control de flujo en el conector NIO,
+# evitando que cientos de VTs compitan simultáneamente por el carrier thread
+# cuando el CPU es el cuello de botella (no el I/O).
+server:
+  tomcat:
+    # ~3× la capacidad efectiva del modo classic (200 threads).
+    # Permite que VT atienda más conexiones que classic, pero evita la
+    # saturación de scheduling cuando todos compiten por 1 CPU carrier.
+    max-connections: 600
+    # Backlog TCP adicional: conexiones que esperan ser aceptadas por el NIO
+    # connector antes de que el OS las rechace con TCP RST (fallo rápido).
+    accept-count: 300
+    connection-timeout: 10000ms
+
+# ── FakeDB: fail-fast bajo saturación de CPU ─────────────────────────────────
+# pool-size=1000 → el semáforo no es el cuello de botella (lo es el CPU).
+# pool-timeout-ms más corto devuelve 503 en 1.5 s si el semáforo se agota,
+# en lugar de acumular VTs que después hacen timeout a los 8 000 ms de Gatling.
+app:
+  db:
+    pool-timeout-ms: 1500
+

@@ -22,7 +22,14 @@ services:
       dockerfile: Dockerfile.jvm
     environment:
       SPRING_PROFILES_ACTIVE: vt
-      JAVA_TOOL_OPTIONS: -Xms500m -Xmx500m
+      # parallelism=1  → carrier-thread pool alineado con cpus:1.0, evita que
+      #                   el ForkJoinPool cree N carriers que compiten con quota.
+      # maxPoolSize=256 → permite carriers extra sólo cuando un VT está pinado
+      #                   (bloque synchronized), sin desperdiciar CPU idle.
+      JAVA_TOOL_OPTIONS: >-
+        -Xms500m -Xmx500m
+        -Djdk.virtualThreadScheduler.parallelism=1
+        -Djdk.virtualThreadScheduler.maxPoolSize=256
       OTEL_SERVICE_NAME: tutorial-gatling-vt
       OTEL_TRACES_EXPORTER: otlp
       OTEL_METRICS_EXPORTER: none

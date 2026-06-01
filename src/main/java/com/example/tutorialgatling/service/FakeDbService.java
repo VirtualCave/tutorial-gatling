@@ -80,8 +80,18 @@ public class FakeDbService {
     private int listPerRowMicros;
 
     // ── Estado interno ────────────────────────────────────────────────────────
-    /** Tabla en memoria ("base de datos"). */
-    private final Map<String, Item> store = new ConcurrentHashMap<>();
+    /**
+     * Tabla en memoria ("base de datos").
+     * <p>
+     * Pre-dimensionada con capacidad inicial alta para evitar eventos de
+     * <em>rehash/resize</em> bajo carga. Cada resize obliga a un bloque
+     * {@code synchronized} interno de {@link java.util.concurrent.ConcurrentHashMap}
+     * que <b>pina</b> el carrier thread de los Virtual Threads, impidiendo que
+     * otros VTs progresen mientras dura el rehash. Con 8 192 buckets iniciales
+     * (factor de carga 0.75 → hasta ~6 000 entradas sin resize) se elimina
+     * esta fuente de contención bajo estrés.
+     */
+    private final Map<String, Item> store = new ConcurrentHashMap<>(8192);
 
     /** Simula el pool de conexiones de la BD. Se inicializa en {@link #init()}. */
     private Semaphore connectionPool;

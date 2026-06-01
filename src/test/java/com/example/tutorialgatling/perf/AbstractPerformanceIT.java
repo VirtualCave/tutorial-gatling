@@ -5,6 +5,11 @@ import org.junit.jupiter.api.Assertions;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
+import java.lang.management.OperatingSystemMXBean;
+import java.lang.management.RuntimeMXBean;
+import java.lang.management.ThreadMXBean;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -16,7 +21,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,7 +49,6 @@ abstract class AbstractPerformanceIT {
     }
 
     protected void waitForHealth(String url) throws Exception {
-        HttpClient client = HttpClient.newHttpClient();
         Instant deadline = Instant.now().plus(HEALTH_TIMEOUT);
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
@@ -51,7 +57,7 @@ abstract class AbstractPerformanceIT {
                 .build();
 
         while (Instant.now().isBefore(deadline)) {
-            try {
+            try (HttpClient client = HttpClient.newHttpClient()) {
                 HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 if (response.statusCode() == 200 && response.body().contains("UP")) {
                     return;
@@ -74,7 +80,7 @@ abstract class AbstractPerformanceIT {
     ) throws Exception {
         String javaExecutable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String classPath = System.getProperty("java.class.path");
-        Path reportsRoot = Path.of("target", "gatling").toAbsolutePath();
+        Path reportsRoot = Path.of(System.getProperty("gatling.reportsDir", "benchmarks")).toAbsolutePath();
         Set<Path> directoriesBefore = listDirectories(reportsRoot);
 
         List<String> command = new ArrayList<>();
@@ -109,6 +115,91 @@ abstract class AbstractPerformanceIT {
         System.out.println("[" + reportDirectoryName + "] Gatling report=" + targetDirectory.resolve("index.html"));
     }
 
+    /**
+     * Recopila instantánea de métricas de JVM: heap, threads, uptime.
+     * Se ejecuta al inicio y fin del test para medir consumo total.
+     */
+    protected Map<String, Object> captureJvmMetrics(String label) {
+        MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
+        ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+        RuntimeMXBean runtime = ManagementFactory.getRuntimeMXBean();
+        OperatingSystemMXBean os = ManagementFactory.getOperatingSystemMXBean();
+
+        long heapUsedMB = memory.getHeapMemoryUsage().getUsed() / (1024 * 1024);
+        long heapMaxMB = memory.getHeapMemoryUsage().getMax() / (1024 * 1024);
+        int threadCount = threads.getThreadCount();
+        long upTimeMs = runtime.getUptime();
+        double systemLoadAverage = os.getSystemLoadAverage();
+        int availableProcessors = os.getAvailableProcessors();
+
+        Map<String, Object> metrics = new LinkedHashMap<>();
+        metrics.put("label", label);
+        metrics.put("timestamp", Instant.now().toString());
+        metrics.put("heapUsedMB", heapUsedMB);
+        metrics.put("heapMaxMB", heapMaxMB);
+        metrics.put("heapUsedPercent", heapMaxMB > 0 ? (double) heapUsedMB / heapMaxMB * 100.0 : 0.0);
+        metrics.put("threadCount", threadCount);
+        metrics.put("uptimeMs", upTimeMs);
+        metrics.put("systemLoadAverage", systemLoadAverage);
+        metrics.put("availableProcessors", availableProcessors);
+
+        return metrics;
+    }
+
+    /**
+     * Intenta recopilar métricas de Prometheus del endpoint /actuator/metrics/prometheus.
+     * Falla silenciosamente si no está disponible - es completamente opcional.
+     */
+    protected Map<String, Object> capturePrometheusMetrics(String prometheusScrapeUrl) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("available", false);
+        result.put("timestamp", Instant.now().toString());
+
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(prometheusScrapeUrl))
+                    .timeout(Duration.ofSeconds(2))
+                    .GET()
+                    .build();
+
+            try (HttpClient client = HttpClient.newHttpClient()) {
+                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+                if (response.statusCode() == 200) {
+                    String body = response.body();
+                    if (body != null && !body.isBlank()) {
+                        // Extrae métricas relevantes
+                        Map<String, String> metricsMap = new HashMap<>();
+                        for (String line : body.split("\n")) {
+                            if (line.startsWith("#") || line.isBlank()) continue;
+                            int spaceIdx = line.lastIndexOf(' ');
+                            if (spaceIdx > 0) {
+                                String metric = line.substring(0, spaceIdx).trim();
+                                String value = line.substring(spaceIdx + 1).trim();
+                                if (metric.contains("jvm_memory") || metric.contains("jvm_threads") ||
+                                    metric.contains("jvm_gc") || metric.contains("process_cpu") ||
+                                    metric.contains("http_server_requests")) {
+                                    metricsMap.put(metric, value);
+                                }
+                            }
+                        }
+                        if (!metricsMap.isEmpty()) {
+                            result.put("available", true);
+                            result.put("metricsCount", metricsMap.size());
+                            result.put("metrics", metricsMap);
+                        }
+                    }
+                } else {
+                    result.put("error", "HTTP " + response.statusCode());
+                }
+            }
+        } catch (Exception e) {
+            result.put("error", e.getClass().getSimpleName());
+        }
+
+        return result;
+    }
+
     protected Map<String, String> baselineLoadProperties() {
         int atOnceUsers = intProperty("gatling.atOnceUsers", 40);
         int rampUsers = intProperty("gatling.rampUsers", 400);
@@ -130,6 +221,7 @@ abstract class AbstractPerformanceIT {
 
         return buildLoadProperties(atOnceUsers, rampUsers, rampSeconds, iterationsPerUser, pauseMinMillis, pauseMaxMillis);
     }
+
 
     private Map<String, String> buildLoadProperties(
             int atOnceUsers,

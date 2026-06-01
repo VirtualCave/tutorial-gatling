@@ -1,253 +1,372 @@
-# Tutorial de rendimiento en Java / Spring Boot
+# Tutorial práctico de rendimiento con Gatling (Java clásico, Virtual Threads y Nativo)
 
-> **Tip comercial**: sin pruebas de rendimiento, la "solucion" suele ser subir CPU/RAM y aceptar el coste. Medir primero (profiling + carga + metricas) evita sobreaprovisionar y ayuda a justificar decisiones tecnicas con datos.
+Este proyecto está pensado para aprender, desde cero, a ejecutar pruebas de rendimiento con Gatling y comparar 3 formas de ejecutar una API Java:
 
-Este repositorio crea un laboratorio practico para comparar 3 escenarios de ejecucion de un servicio Spring Boot:
+- **JVM clásica**
+- **JVM + Virtual Threads**
+- **Binario nativo**
 
-1. JVM tradicional (sin virtual threads)
-2. JVM con virtual threads
-3. Imagen nativa (GraalVM) + virtual threads
+La idea es que puedas clonar el repositorio, ejecutar los tests y entender qué mirar en los informes para tomar decisiones técnicas con datos.
 
-Incluye una API CRUD in-memory con simulación de acceso a base de datos, observabilidad con `Actuator + Micrometer + Prometheus + Grafana`, y APM gratuito (`OpenTelemetry Java Agent + Jaeger`) para ver trazas en tiempo real.
+> En este tutorial no buscamos "el ganador absoluto". Buscamos entender los **trade-offs**: latencia, throughput, estabilidad y porcentaje de error bajo diferentes niveles de carga.
 
-## 1) Herramientas de analisis de rendimiento (alto nivel)
+---
 
-### Gratuitas del ecosistema Java
+## Qué vas a aprender
 
-- `JVisualVM`: heap, clases, hilos, CPU sampler/profiler y plugins.
-- `JConsole`: vista rapida JMX (memoria, hilos, MBeans).
-- `JFR (Java Flight Recorder)`: bajo overhead para analisis en produccion.
-- `JDK Mission Control (JMC)`: analisis avanzado de recordings JFR.
-- `jcmd`, `jstat`, `jmap`, `jstack`: diagnostico puntual desde CLI.
+Al terminar este tutorial sabrás:
 
-### Comerciales
+1. Qué diferencia hay entre una prueba **baseline** y una prueba **stress**.
+2. Cómo lanzar pruebas de rendimiento en Maven con Gatling.
+3. Dónde encontrar los resultados y cómo compararlos.
+4. Qué métricas importan de verdad (latencia, throughput y errores).
+5. Cómo interpretar si un runtime "aguanta" mejor que otro.
 
-- `YourKit Java Profiler`
-- `JProfiler`
+Además, aprenderás un enfoque reproducible para no caer en comparaciones injustas (por ejemplo, medir dos runtimes con perfiles de carga distintos).
 
-### Carga
+---
 
-- Historica: `Apache JMeter`.
-- Actual y muy usada en pipelines: `Gatling` (incluida en este proyecto).
+## Conceptos básicos
 
-### Metricas con Spring Boot 4
+### ¿Qué es Gatling?
 
-En Spring Boot 4, el patron recomendado en este tutorial sigue siendo:
+Gatling es una herramienta para simular usuarios concurrentes haciendo peticiones HTTP. No prueba la lógica de negocio (para eso están los tests funcionales), sino el **comportamiento bajo carga**.
 
-- `spring-boot-starter-actuator`
-- `micrometer-registry-prometheus`
-- Scrape con `Prometheus`
-- Dashboards/alertas con `Grafana`
+En este repositorio, Gatling se ejecuta desde tests de integración para automatizar el ciclo completo (levantar contenedores, esperar health, ejecutar carga y guardar informes).
 
-## 2) Arquitectura del ejemplo
+### ¿Qué es una prueba baseline?
 
-- API REST CRUD sin dependencias externas (almacenamiento en memoria).
-- `POST /api/crud/items/{id}` crea/reemplaza un registro con ID determinista (útil para benchmark).
-- `GET /api/crud/items/{id}` consulta por ID.
-- `GET /api/crud/items` lista paginada + filtro por categoría.
-- `PUT/PATCH/DELETE /api/crud/items/...` actualiza, ajusta stock y elimina.
-- `GET /api/crud/stats` expone estado del pool simulado.
+Una prueba **baseline** representa carga normal o esperada. Sirve para responder: "¿Cómo se comporta mi app en condiciones razonables?"
 
-Archivos clave:
+Qué esperamos normalmente en baseline:
+
+- KO cercano a 0%
+- p95/p99 controlados
+- throughput estable
+
+### ¿Qué es una prueba stress?
+
+Una prueba **stress** empuja el sistema hacia límites más altos. Sirve para responder: "¿Dónde empieza a degradarse?" y "¿cuándo aparecen errores?"
+
+En stress no solo miras si "pasa o falla"; miras **cómo** falla:
+
+- si sube latencia gradualmente
+- si aparecen errores puntuales
+- si hay degradación brusca (cola de peticiones, timeouts)
+
+### ¿Qué comparas exactamente?
+
+Los mismos endpoints, con la misma simulación y secuencia de requests, cambiando solo el runtime:
+
+- Classic
+- Virtual Threads
+- Native
+
+Eso hace la comparación justa. Si cambia la carga o la secuencia, ya no sería una comparación fiable.
+
+---
+
+## Métricas clave e interpretación
+
+Cuando abras un informe de Gatling, céntrate en estas métricas:
+
+### Number of requests / KO
+
+- `OK`: peticiones correctas
+- `KO`: peticiones con error
+
+Regla práctica:
+
+- Baseline debería estar en **0% KO**
+- En stress, cuantos menos KO mejor
+
+Si KO sube mucho, prioriza primero estabilidad antes de buscar más throughput.
+
+### Mean response time
+
+Tiempo medio de respuesta. Útil para una visión general, pero no suficiente por sí solo.
+
+La media puede ocultar colas largas; por eso siempre complétala con percentiles.
+
+### p95 / p99 (percentiles)
+
+Estas métricas indican la cola de latencias:
+
+- `p95`: el 95% de peticiones tardó ese tiempo o menos
+- `p99`: el 99% de peticiones tardó ese tiempo o menos
+
+Si p99 se dispara, hay usuarios que están sufriendo mucha latencia aunque la media parezca aceptable.
+
+### Requests/sec (throughput)
+
+Cuántas peticiones por segundo procesa el sistema. Mayor throughput es mejor, siempre que no suban KO y latencias de forma descontrolada.
+
+Buena señal: throughput sube y KO sigue bajo.  
+Mala señal: throughput sube pero KO/p99 empeoran mucho.
+
+### Ejemplo mental para decidir
+
+Supón que comparas dos runtimes:
+
+- Runtime A: p95 bajo, 0% KO, req/s alto
+- Runtime B: req/s alto pero KO elevado y p99 muy alto
+
+Normalmente A es más fiable en producción, porque rendimiento no es solo velocidad: también importa la estabilidad.
+
+También es clave el contexto de negocio:
+
+- Si tu API es crítica, prioriza KO bajo y p99 razonable.
+- Si tu caso tolera colas y retries, puedes aceptar más agresividad en throughput.
+
+---
+
+## Glosario corto de rendimiento
+
+- **Latency (latencia):** tiempo que tarda una petición en recibir respuesta.
+- **Throughput:** cantidad de peticiones procesadas por segundo (req/s).
+- **KO:** peticiones fallidas en Gatling (errores/timeout/validaciones).
+- **p95 / p99:** percentiles de latencia; describen la cola de tiempos.
+- **Saturation (saturación):** punto donde la carga supera la capacidad y el sistema degrada.
+- **Backpressure:** mecanismos para limitar admisión de carga y evitar colapsos.
+- **Steady state:** fase estable del sistema tras arranque/calentamiento.
+- **Regression (regresión):** empeoramiento de rendimiento respecto a una referencia anterior.
+
+---
+
+## Estructura del proyecto
+
+Si quieres ubicarte rápido, estos son los archivos clave:
 
 - `src/main/java/com/example/tutorialgatling/api/CrudController.java`
 - `src/main/java/com/example/tutorialgatling/service/FakeDbService.java`
 - `src/test/java/com/example/tutorialgatling/load/CrudSimulation.java`
-- `src/main/resources/application.yml`
-- `src/main/resources/application-vt.yml`
+- `src/test/java/com/example/tutorialgatling/perf/ClassicBaselinePerformanceIT.java`
+- `src/test/java/com/example/tutorialgatling/perf/VirtualThreadsBaselinePerformanceIT.java`
+- `src/test/java/com/example/tutorialgatling/perf/NativeVirtualThreadsBaselinePerformanceIT.java`
+- `src/test/java/com/example/tutorialgatling/perf/ClassicStressPerformanceIT.java`
+- `src/test/java/com/example/tutorialgatling/perf/VirtualThreadsStressPerformanceIT.java`
+- `src/test/java/com/example/tutorialgatling/perf/NativeVirtualThreadsStressPerformanceIT.java`
 - `docker-compose.yml`
-- `infra/otel/otel-collector-config.yaml`
 
-## 3) Baseline unico del tutorial
+Cómo leer esta estructura:
 
-Todo el laboratorio (codigo, tests, Docker y comandos) usa este baseline:
+- `load/CrudSimulation` define el tráfico Gatling.
+- `perf/*Baseline*` y `perf/*Stress*` orquestan cada escenario de runtime.
+- `FakeDbService` simula latencia/pool para hacer el benchmark más realista.
 
-- `Java 25`
-- `Spring Boot 4.0.6`
-- `Maven 3.9+`
+---
 
-Notas de alineacion:
+## Requisitos mínimos
 
-- `pom.xml` compila con `maven.compiler.release=25`.
-- `Dockerfile.jvm` usa `eclipse-temurin:25-jre`.
-- `Dockerfile.native` usa `ghcr.io/graalvm/native-image-community:25`.
-- Los `Dockerfile` usan cache de dependencias Maven y `maven.test.skip=true` para no compilar tests dentro de la imagen.
-- El perfil nativo usa `quickBuild=true` para acelerar la compilacion del binario en escenarios de laboratorio.
+- Java compatible con el `pom.xml` del proyecto
+- Maven
+- Docker Desktop (o Docker Engine) levantado
 
-## 4) Ejecucion local rapida
+Si Docker no está disponible, los tests de integración de rendimiento no podrán levantar los contenedores.
 
-### Matriz de ejecucion manual
+Recomendación práctica para resultados más consistentes:
 
-| Escenario | Arranque manual | URL base | Objetivo |
+- Cierra procesos pesados (IDE indexando, descargas, etc.)
+- Evita ejecutar otras pruebas de carga al mismo tiempo
+- Repite una misma prueba 2-3 veces si quieres validar estabilidad
+
+---
+
+## Cómo ejecutar las pruebas en este proyecto
+
+> **Importante para la comparativa:** las aplicaciones se ejecutan en Docker con límites de recursos (CPU y memoria) definidos en `docker-compose.yml`.  
+> Esto asegura que los tres runtimes (Classic, Virtual Threads y Native) se midan bajo condiciones equivalentes, evitando comparativas sesgadas por diferencias de hardware o consumo libre de recursos.
+
+### Ejecutar baseline + stress (recomendado)
+
+```powershell
+mvn clean verify
+```
+
+Qué hace este comando, en resumen:
+
+1. Levanta el contenedor del escenario correspondiente.
+2. Espera a `actuator/health` en estado `UP`.
+3. Lanza Gatling con el perfil de carga (`baseline` o `stress`).
+4. Guarda el informe en `benchmarks/`.
+5. Repite para cada runtime.
+
+Si es tu primera ejecución, puede tardar más por construcción de imágenes Docker y descarga de dependencias.
+
+### Ejecutar solo baseline
+
+```powershell
+mvn -Dit.test=ClassicBaselinePerformanceIT,VirtualThreadsBaselinePerformanceIT,NativeVirtualThreadsBaselinePerformanceIT failsafe:integration-test
+```
+
+### Ejecutar solo stress
+
+```powershell
+mvn -Dit.test=ClassicStressPerformanceIT,VirtualThreadsStressPerformanceIT,NativeVirtualThreadsStressPerformanceIT failsafe:integration-test
+```
+
+### Ejecutar un solo runtime (ejemplo)
+
+```powershell
+mvn -Dit.test=VirtualThreadsBaselinePerformanceIT failsafe:integration-test
+```
+
+---
+
+## Dónde ver resultados
+
+Los informes HTML de Gatling quedan en:
+
+- `benchmarks/ClassicBaselinePerformance/`
+- `benchmarks/VirtualThreadsBaselinePerformance/`
+- `benchmarks/NativeVirtualThreadsBaselinePerformance/`
+- `benchmarks/ClassicStressPerformance/`
+- `benchmarks/VirtualThreadsStressPerformance/`
+- `benchmarks/NativeVirtualThreadsStressPerformance/`
+
+Abre cada `index.html` para ver gráficos y tablas.
+
+También tienes una comparativa resumida en:
+
+- `benchmarks/comparativa-baseline-stress.md` (se autogenera al final de `mvn verify`)
+
+Tip: si compartes este proyecto con otra persona, esa persona puede abrir esos HTML directamente sin lanzar Maven.
+
+---
+
+## Flujo recomendado de aprendizaje
+
+1. Ejecuta baseline y revisa los 3 informes.
+2. Anota mean, p95, p99, KO y req/s.
+3. Ejecuta stress y repite la anotación.
+4. Usa `benchmarks/comparativa-baseline-stress.md` como resumen.
+5. Saca una conclusión por runtime:
+   - "rápido pero inestable"
+   - "estable pero más lento"
+   - "mejor balance"
+
+Plantilla útil para cada runtime:
+
+- Baseline: `KO=?, mean=?, p95=?, p99=?, req/s=?`
+- Stress: `KO=?, mean=?, p95=?, p99=?, req/s=?`
+- Conclusión: `¿Mantiene estabilidad? ¿Dónde degrada?`
+
+---
+
+## FAQ
+
+### ¿Cuánto tarda una ejecución completa?
+
+Depende del equipo y de si Docker tiene que reconstruir imágenes. En general, `mvn clean verify` puede tardar varios minutos.
+
+### ¿Qué hago si Docker no está levantado?
+
+Los tests de rendimiento necesitan contenedores. Si Docker no está activo, los tests fallarán al arrancar servicios.
+
+### ¿Por qué en mi máquina los números no coinciden exactamente con los del repositorio?
+
+Es normal. Cambian CPU, disco, memoria, carga del sistema y versión de runtime. Quédate con la **tendencia comparativa** entre runtimes, no con el número absoluto.
+
+### ¿Qué métrica miro primero: mean, p95 o p99?
+
+Empieza por KO y p95/p99. La media (`mean`) ayuda, pero puede ocultar colas de latencia.
+
+### ¿Qué significa KO?
+
+Peticiones que fallan en la simulación (timeouts, códigos de error, validaciones fallidas, etc.).
+
+### ¿Se puede usar esto como prueba de capacidad real de producción?
+
+Sirve como base muy buena para comparar runtimes, pero para capacidad real deberías replicar más fielmente el entorno productivo (misma infraestructura, red, almacenamiento y patrón de tráfico).
+
+### ¿Por qué guardar informes en `benchmarks/` y no en `target/`?
+
+Para que quien clone el repo pueda abrir comparativas sin esperar a ejecutar toda la suite.
+
+---
+
+## Troubleshooting (casos reales)
+
+### Caso: `Connection refused` durante stress
+
+**Síntoma:** KO sube con errores de conexión.  
+**Causa típica:** saturación del runtime o del conector HTTP.
+
+**Qué revisar:**
+
+1. Si Docker está levantado y estable.
+2. Límites de recursos en `docker-compose.yml` (CPU/RAM).
+3. Si hay puertos ocupados por ejecuciones anteriores.
+
+**Acción recomendada:**
+
+- Reejecutar solo el escenario fallido para confirmar tendencia.
+- Bajar temporalmente `gatling.rampUsers` para validar si el fallo es por saturación.
+
+### Caso: `Request timeout` (KO con tiempos altos)
+
+**Síntoma:** p99 se dispara y aparecen timeouts.  
+**Causa típica:** cola interna larga, latencia acumulada o presión de CPU.
+
+**Qué revisar:**
+
+1. p95/p99 en el informe.
+2. Si el KO aparece solo en stress o también en baseline.
+3. Si el runtime tiene límites demasiado agresivos.
+
+**Acción recomendada:**
+
+- Mantener baseline como referencia de salud.
+- Ajustar carga de stress de forma progresiva para encontrar el punto de quiebre.
+
+### Caso: resultados muy distintos entre corridas
+
+**Síntoma:** una corrida sale bien y otra no, con mismos tests.  
+**Causa típica:** ruido del entorno local (procesos en segundo plano, I/O, red, calentamiento de imágenes).
+
+**Acción recomendada:**
+
+- Repetir 2-3 veces el mismo escenario y mirar tendencia (no un único dato).
+
+### Caso: baseline ya tiene KO
+
+**Síntoma:** en teoría carga normal, pero ya hay errores.  
+**Interpretación:** antes de comparar runtimes, primero hay que estabilizar el entorno/carga.
+
+**Acción recomendada:**
+
+- Reducir carga baseline hasta recuperar KO cercano a 0%.
+- Repetir comparativa solo cuando baseline sea estable en los 3 runtimes.
+
+### Caso: no aparece el HTML del informe
+
+**Qué revisar:**
+
+1. Ruta actual configurada: `benchmarks/`.
+2. Que el test realmente se haya ejecutado (`failsafe` output).
+3. Que no haya fallado antes de terminar Gatling.
+
+**Acción recomendada:**
+
+- Ejecutar primero un solo test baseline y validar salida de `index.html`.
+
+---
+
+## Tabla de decisión final por escenario
+
+Usa esta tabla como guía rápida al cerrar una comparativa.
+
+| Escenario / Prioridad | Qué debería pesar más | Señal de "aceptable" | Opción que suele encajar mejor |
 |---|---|---|---|
-| JVM clasica | `mvn spring-boot:run` | `http://localhost:8080` | Baseline sin virtual threads |
-| JVM + virtual threads | `mvn spring-boot:run -Dspring-boot.run.profiles=vt` | `http://localhost:8080` | Medir impacto de VT |
-| Nativo + virtual threads | `docker run --rm -p 8082:8080 --memory=256m --cpus=0.5 tutorial-gatling:native` | `http://localhost:8082` | Menor huella y arranque rapido |
+| API crítica (pagos, stock, auth) | Estabilidad y KO bajo | KO ~ 0% y p99 controlado | Runtime más estable en stress |
+| APIs internas con picos fuertes | Throughput + estabilidad | req/s alto sin crecer KO | Runtime con mejor balance stress |
+| Endpoints sensibles a latencia | p95 / p99 bajos | p95/p99 bajos y consistentes | Runtime con mejor cola de latencia |
+| Coste operativo simple | Predictibilidad | Comportamiento estable y repetible | Runtime con menor variabilidad |
+| Arranque rápido / footprint | Tiempo de inicio y uso de memoria | Menor huella con KO bajo | Native (si mantiene estabilidad) |
 
-### Compilar y testear
+Regla práctica:
 
-```powershell
-mvn clean test
-```
+- Si dos opciones tienen KO parecido, decide por p95/p99.
+- Si una opción tiene mejor media pero peor KO/p99, suele ser peor para usuario real.
 
-### Arrancar en JVM sin virtual threads
-
-```powershell
-mvn spring-boot:run
-```
-
-### Arrancar en JVM con virtual threads
-
-```powershell
-mvn spring-boot:run -Dspring-boot.run.profiles=vt
-```
-
-### Probar endpoints CRUD manualmente
-
-```powershell
-curl -X POST "http://localhost:8080/api/crud/items/demo-1" -H "Content-Type: application/json" -d "{\"name\":\"Demo\",\"description\":\"Producto demo\",\"price\":19.99,\"category\":\"books\",\"stock\":10}"
-curl "http://localhost:8080/api/crud/items/demo-1"
-curl "http://localhost:8080/api/crud/stats"
-```
-
-## 5) Docker con limite de recursos
-
-El `docker-compose.yml` define servicios con `mem_limit` y `cpus` para forzar escenarios de presion:
-
-- `app-classic` en `http://localhost:8080`
-- `app-vt` en `http://localhost:8081`
-- `jaeger` (APM/tracing) en `http://localhost:16686`
-- `prometheus` en `http://localhost:9090`
-- `grafana` en `http://localhost:3000` (`admin/admin`)
-
-```powershell
-docker compose up --build app-classic app-vt otel-collector jaeger prometheus grafana
-```
-
-## 6) Carga con Gatling
-
-Simulacion incluida en:
-
-- `src/test/java/com/example/tutorialgatling/load/CrudSimulation.java`
-
-La simulacion CRUD esta pensada para comparacion justa entre los 3 entornos:
-
-- misma secuencia de peticiones en todos los casos
-- mismo numero total de usuarios inyectados
-- mismo numero de iteraciones por usuario
-- mismo feed de datos determinista
-- sin `maxDuration` que pueda recortar unos tests antes que otros
-
-La forma recomendada en este repo es ejecutar Gatling desde los tests de rendimiento automáticos (seccion `6.1`).
-
-Ejecutar solo un escenario:
-
-```powershell
-mvn clean install "-Dit.test=ClassicBaselinePerformanceIT"
-```
-
-Opciones configurables de inyeccion/carga (propiedades `-D...`):
-
-| Propiedad | Que controla |
-|---|---|
-| `gatling.atOnceUsers` | Usuarios que entran de golpe al inicio (pico inicial). |
-| `gatling.rampUsers` | Usuarios que se añaden durante la fase de rampa. |
-| `gatling.rampSeconds` | Cuanto dura la rampa (segundos). |
-| `gatling.iterationsPerUser` | Veces que cada usuario repite el bloque de requests. |
-| `gatling.pauseMinMillis` | Pausa minima entre requests dentro del bloque. |
-| `gatling.pauseMaxMillis` | Pausa maxima entre requests dentro del bloque. |
-
-Perfil recomendado para comparativas reproducibles (baseline estable):
-
-```powershell
-mvn clean install "-Dit.test=ClassicPerformanceIT" "-Dgatling.atOnceUsers=40" "-Dgatling.rampUsers=400" "-Dgatling.rampSeconds=30" "-Dgatling.iterationsPerUser=3" "-Dgatling.pauseMinMillis=20" "-Dgatling.pauseMaxMillis=60"
-```
-
-> Si subes mucho `atOnceUsers`/`rampUsers` en modelo abierto, puedes medir saturacion del entorno de pruebas (timeouts, `Address already in use`, `Connection refused`) en lugar de comportamiento real de la app.
-
-## 6.1) Pruebas de rendimiento automaticas como tests
-
-Se incluyen tests de integracion que hacen este flujo automaticamente para cada escenario:
-
-1. Levantar el contenedor Docker correspondiente.
-2. Esperar `actuator/health` en estado `UP`.
-3. Ejecutar Gatling desde el propio test.
-4. Parar y limpiar contenedores.
-
-Los tests de baseline y stress ejecutan la misma simulación (`CrudSimulation`) con la misma secuencia de requests; lo que cambia es solo el perfil de inyección.
-
-Cada test registra automáticamente en consola:
-
-- Ruta del informe HTML generado por Gatling (`index.html`).
-
-Adicionalmente, el proyecto separa suites explicitas de baseline y stress:
-
-- Baseline (comparativa estable):
-  - `ClassicBaselinePerformanceIT`
-  - `VirtualThreadsBaselinePerformanceIT`
-  - `NativeVirtualThreadsBaselinePerformanceIT`
-- Stress (prueba de saturacion):
-  - `ClassicStressPerformanceIT`
-  - `VirtualThreadsStressPerformanceIT`
-  - `NativeVirtualThreadsStressPerformanceIT`
-
-Ejecucion:
-
-```powershell
-mvn clean install
-```
-
-Ejecutar solo baseline:
-
-```powershell
-mvn "-Dtest=none" "-Dit.test=ClassicBaselinePerformanceIT,VirtualThreadsBaselinePerformanceIT,NativeVirtualThreadsBaselinePerformanceIT" failsafe:integration-test
-```
-
-Ejecutar solo stress:
-
-```powershell
-mvn "-Dtest=none" "-Dit.test=ClassicStressPerformanceIT,VirtualThreadsStressPerformanceIT,NativeVirtualThreadsStressPerformanceIT" failsafe:integration-test
-```
-
-Resultados de Gatling:
-
-- Se generan directamente en `target/gatling`.
-- Cada ejecucion se renombra con el test ejecutado:
-  - `*BaselinePerformance`
-  - `*StressPerformance`
-- Cada ejecución conserva únicamente los artefactos nativos de Gatling (`index.html`, requests individuales, `stats.json`, `simulation.log`, etc.).
-
-## 7) JMeter (opcional)
-
-Si prefieres JMeter, replica la secuencia principal del benchmark CRUD:
-
-- `POST /api/crud/items/{id}`
-- `GET /api/crud/items/{id}`
-- `GET /api/crud/items?page=0&size=20&category=...`
-- `PUT /api/crud/items/{id}`
-- `PATCH /api/crud/items/{id}/stock?delta=...`
-- `DELETE /api/crud/items/{id}`
-
-## 8) Escenario 3: nativo + virtual threads
-
-Se incluye `Dockerfile.native` como base para pruebas nativas:
-
-```powershell
-docker build -f Dockerfile.native -t tutorial-gatling:native .
-docker run --rm -p 8082:8080 --memory=256m --cpus=0.5 tutorial-gatling:native
-```
-
-> Nota: en binario nativo no se usa `javaagent` igual que en JVM. Para nativo es habitual instrumentacion via SDK OpenTelemetry + metricas/logs.
-
-## 9) Plan de comparativa recomendado
-
-1. Ejecuta baseline: `ClassicBaselinePerformanceIT`, `VirtualThreadsBaselinePerformanceIT`, `NativeVirtualThreadsBaselinePerformanceIT`.
-2. Ejecuta stress: `ClassicStressPerformanceIT`, `VirtualThreadsStressPerformanceIT`, `NativeVirtualThreadsStressPerformanceIT`.
-3. Guarda resultados en `target/gatling/*BaselinePerformance` y `target/gatling/*StressPerformance`.
-4. Compara:
-   - p95/p99 de latencia
-   - throughput (req/s)
-   - estabilidad (errores OOM o timeouts)
-
-Con este flujo obtienes evidencia objetiva para decidir entre escalar recursos, activar virtual threads o avanzar a binario nativo.
-
+---

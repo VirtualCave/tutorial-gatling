@@ -4,6 +4,4 @@ target/
 *.iml
 *.log
 src/test/
-infra/
-readme.md
 

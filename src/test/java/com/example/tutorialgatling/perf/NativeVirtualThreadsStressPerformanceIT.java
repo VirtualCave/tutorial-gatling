@@ -14,8 +14,7 @@ class NativeVirtualThreadsStressPerformanceIT extends AbstractPerformanceIT {
                     "native-virtual-threads-stress",
                     "NativeVirtualThreadsStressPerformance",
                     "http://127.0.0.1:8082",
-                    stressLoadProperties(),
-                    null
+                    stressLoadProperties()
             );
         } finally {
             composeDownAll();

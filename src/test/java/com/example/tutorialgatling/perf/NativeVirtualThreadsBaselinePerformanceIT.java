@@ -14,8 +14,7 @@ class NativeVirtualThreadsBaselinePerformanceIT extends AbstractPerformanceIT {
                     "native-virtual-threads-baseline",
                     "NativeVirtualThreadsBaselinePerformance",
                     "http://127.0.0.1:8082",
-                    baselineLoadProperties(),
-                    null
+                    baselineLoadProperties()
             );
         } finally {
             composeDownAll();

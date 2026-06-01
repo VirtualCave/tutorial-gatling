@@ -14,8 +14,7 @@ class ClassicBaselinePerformanceIT extends AbstractPerformanceIT {
                     "classic-jvm-baseline",
                     "ClassicBaselinePerformance",
                     "http://127.0.0.1:8080",
-                    baselineLoadProperties(),
-                    "tutorial-gatling-classic"
+                    baselineLoadProperties()
             );
         } finally {
             composeDownAll();

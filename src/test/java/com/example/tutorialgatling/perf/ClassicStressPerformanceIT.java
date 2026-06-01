@@ -14,8 +14,7 @@ class ClassicStressPerformanceIT extends AbstractPerformanceIT {
                     "classic-jvm-stress",
                     "ClassicStressPerformance",
                     "http://127.0.0.1:8080",
-                    stressLoadProperties(),
-                    "tutorial-gatling-classic"
+                    stressLoadProperties()
             );
         } finally {
             composeDownAll();

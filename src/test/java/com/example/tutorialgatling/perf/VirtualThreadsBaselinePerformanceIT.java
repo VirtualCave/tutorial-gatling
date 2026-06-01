@@ -14,8 +14,7 @@ class VirtualThreadsBaselinePerformanceIT extends AbstractPerformanceIT {
                     "jvm-virtual-threads-baseline",
                     "VirtualThreadsBaselinePerformance",
                     "http://127.0.0.1:8081",
-                    baselineLoadProperties(),
-                    "tutorial-gatling-vt"
+                    baselineLoadProperties()
             );
         } finally {
             composeDownAll();

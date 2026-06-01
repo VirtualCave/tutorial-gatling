@@ -14,8 +14,7 @@ class VirtualThreadsStressPerformanceIT extends AbstractPerformanceIT {
                     "jvm-virtual-threads-stress",
                     "VirtualThreadsStressPerformance",
                     "http://127.0.0.1:8081",
-                    stressLoadProperties(),
-                    "tutorial-gatling-vt"
+                    stressLoadProperties()
             );
         } finally {
             composeDownAll();

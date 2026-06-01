@@ -143,7 +143,7 @@ La forma recomendada en este repo es ejecutar Gatling desde los tests de rendimi
 Ejecutar solo un escenario:
 
 ```powershell
-mvn clean install "-Dit.test=ClassicPerformanceIT"
+mvn clean install "-Dit.test=ClassicBaselinePerformanceIT"
 ```
 
 Opciones configurables de inyeccion/carga (propiedades `-D...`):
@@ -174,18 +174,11 @@ Se incluyen tests de integracion que hacen este flujo automaticamente para cada 
 3. Ejecutar Gatling desde el propio test.
 4. Parar y limpiar contenedores.
 
-Los tres tests (`ClassicPerformanceIT`, `VirtualThreadsPerformanceIT` y `NativeVirtualThreadsPerformanceIT`) ejecutan la misma simulacion (`CrudSimulation`) con la misma secuencia de requests, por lo que el numero total de peticiones es comparable entre resultados.
+Los tests de baseline y stress ejecutan la misma simulación (`CrudSimulation`) con la misma secuencia de requests; lo que cambia es solo el perfil de inyección.
 
 Cada test registra automáticamente en consola:
 
-- Totales Gatling (`total`, `ok`, `ko`).
-- Conteo de trazas en Jaeger/APM (cuando aplica: `classic` y `virtual threads`).
-
-Tests incluidos:
-
-- `src/test/java/com/example/tutorialgatling/perf/ClassicPerformanceIT.java`
-- `src/test/java/com/example/tutorialgatling/perf/VirtualThreadsPerformanceIT.java`
-- `src/test/java/com/example/tutorialgatling/perf/NativeVirtualThreadsPerformanceIT.java`
+- Ruta del informe HTML generado por Gatling (`index.html`).
 
 Adicionalmente, el proyecto separa suites explicitas de baseline y stress:
 
@@ -220,14 +213,9 @@ Resultados de Gatling:
 
 - Se generan directamente en `target/gatling`.
 - Cada ejecucion se renombra con el test ejecutado:
-  - `ClassicPerformance`
-  - `VirtualThreadsPerformance`
-  - `NativeVirtualThreadsPerformance`
-- Los totales se leen desde `js/global_stats.json` para análisis posterior.
-- Ademas, cada ejecucion genera:
-  - `kpi-summary.md`: resumen legible con KPIs globales, desglose por request y top errores.
-  - `kpi-summary.json`: los mismos datos en formato maquina para automatizar comparativas.
-- Gatling sigue generando su HTML completo (`index.html`, requests individuales, `stats.json`, `simulation.log`) y el resumen extra se apoya en esos artefactos.
+  - `*BaselinePerformance`
+  - `*StressPerformance`
+- Cada ejecución conserva únicamente los artefactos nativos de Gatling (`index.html`, requests individuales, `stats.json`, `simulation.log`, etc.).
 
 ## 7) JMeter (opcional)
 

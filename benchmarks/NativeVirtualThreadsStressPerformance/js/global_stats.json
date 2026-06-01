@@ -6,62 +6,62 @@
         "ko": 0
     },
     "minResponseTime": {
-        "total": 11,
-        "ok": 11,
+        "total": 12,
+        "ok": 12,
         "ko": 0
     },
     "maxResponseTime": {
-        "total": 3389,
-        "ok": 3389,
+        "total": 2755,
+        "ok": 2755,
         "ko": 0
     },
     "meanResponseTime": {
-        "total": 307,
-        "ok": 307,
+        "total": 139,
+        "ok": 139,
         "ko": 0
     },
     "standardDeviation": {
-        "total": 342,
-        "ok": 342,
+        "total": 187,
+        "ok": 187,
         "ko": 0
     },
     "percentiles1": {
-        "total": 220,
-        "ok": 220,
+        "total": 44,
+        "ok": 44,
         "ko": 0
     },
     "percentiles2": {
-        "total": 423,
-        "ok": 423,
+        "total": 209,
+        "ok": 209,
         "ko": 0
     },
     "percentiles3": {
-        "total": 907,
-        "ok": 907,
+        "total": 485,
+        "ok": 485,
         "ko": 0
     },
     "percentiles4": {
-        "total": 1594,
-        "ok": 1594,
+        "total": 856,
+        "ok": 856,
         "ko": 0
     },
     "group1": {
     "name": "t < 800 ms",
     "htmlName": "t < 800 ms",
-    "count": 34022,
-    "percentage": 92.0508658008658
+    "count": 36493,
+    "percentage": 98.73647186147187
 },
     "group2": {
     "name": "800 ms <= t < 1200 ms",
     "htmlName": "t >= 800 ms <br> t < 1200 ms",
-    "count": 2223,
-    "percentage": 6.0146103896103895
+    "count": 337,
+    "percentage": 0.9117965367965368
 },
     "group3": {
     "name": "t >= 1200 ms",
     "htmlName": "t >= 1200 ms",
-    "count": 715,
-    "percentage": 1.9345238095238095
+    "count": 130,
+    "percentage": 0.35173160173160173
 },
     "group4": {
     "name": "failed",

@@ -12,6 +12,45 @@ La idea es que puedas clonar el repositorio, ejecutar los tests y entender qué 
 
 ---
 
+## Gatling en este proyecto: qué es, cómo funciona y qué puedes hacer
+
+### Qué es Gatling (en una frase)
+
+Gatling es un generador de carga HTTP que simula muchos usuarios concurrentes y te devuelve métricas de rendimiento para detectar límites, cuellos de botella y degradación.
+
+### Cómo funciona (flujo mental simple)
+
+1. Defines una **simulación** (escenario de peticiones, validaciones y ritmo de carga).
+2. Gatling ejecuta esa simulación con usuarios virtuales siguiendo tu perfil (`baseline` o `stress`).
+3. Registra tiempos, errores y throughput durante toda la prueba.
+4. Genera un informe HTML con gráficos y percentiles para analizar resultados.
+
+### Qué puedes hacer con Gatling
+
+- Probar endpoints REST con secuencias reales (crear, leer, actualizar, borrar).
+- Modelar diferentes patrones de carga (estable, ramp-up, picos, estrés).
+- Validar respuestas para detectar KO por lógica, timeouts o errores HTTP.
+- Comparar versiones de una app (por ejemplo, cambio de runtime o configuración).
+- Automatizar pruebas en Maven/CI para detectar regresiones de rendimiento.
+
+### Ejemplo con la configuración actual del proyecto
+
+En este repositorio, Gatling está montado para comparar 3 runtimes bajo la misma carga:
+
+- Simulación única: `src/test/java/com/example/tutorialgatling/load/CrudSimulation.java`
+- Escenarios de ejecución: `baseline` y `stress` (clases `*BaselinePerformanceIT` y `*StressPerformanceIT` en `src/test/java/com/example/tutorialgatling/perf/`)
+- Mismo flujo CRUD para todos los runtimes: Classic, Virtual Threads y Native
+- Informes HTML en `benchmarks/<Escenario>/index.html`
+- Comparativa consolidada en `benchmarks/comparativa-baseline-stress.md` al terminar `mvn verify`
+
+Lectura rápida de resultados en este setup:
+
+- Primero revisa `KO` (estabilidad).
+- Luego mira `p95/p99` (cola de latencia real de usuarios).
+- Finalmente mira `req/s` (capacidad), siempre condicionado a KO y p99.
+
+---
+
 ## Qué vas a aprender
 
 Al terminar este tutorial sabrás:
@@ -56,13 +95,22 @@ En stress no solo miras si "pasa o falla"; miras **cómo** falla:
 
 ### ¿Qué comparas exactamente?
 
-Los mismos endpoints, con la misma simulación y secuencia de requests, cambiando solo el runtime:
+Comparas **la misma API** (mismos endpoints, misma secuencia de requests y misma carga), cambiando solo la forma en la que se ejecuta Java.
 
-- Classic
-- Virtual Threads
-- Native
+Qué es cada opción:
 
-Eso hace la comparación justa. Si cambia la carga o la secuencia, ya no sería una comparación fiable.
+- **Classic (JVM clásica):** modelo tradicional de hilos de plataforma. Suele ser la referencia base porque es el despliegue Java más común.
+- **Virtual Threads (JVM + VT):** sigue siendo JVM, pero usa hilos virtuales (más ligeros) para gestionar mucha concurrencia con menos coste de hilos del sistema.
+- **Native (binario nativo):** la app se compila como ejecutable nativo (sin JVM en runtime), normalmente con menor tiempo de arranque y menor huella de memoria.
+
+Diferencias prácticas que estás midiendo:
+
+- **Latencia (mean/p95/p99):** qué tan rápido responde cada runtime, especialmente en la cola (p95/p99).
+- **Estabilidad (KO):** cuál mantiene menos errores cuando sube la carga.
+- **Throughput (req/s):** cuántas peticiones por segundo aguanta sin degradar demasiado.
+- **Comportamiento bajo estrés:** dónde empieza a saturarse cada opción y cómo se degrada.
+
+Esto hace la comparación justa: si no mantienes fija la simulación y la carga, no sabrás si las diferencias vienen del runtime o de un test distinto.
 
 ---
 
@@ -158,7 +206,7 @@ Cómo leer esta estructura:
 
 ## Requisitos mínimos
 
-- Java compatible con el `pom.xml` del proyecto
+- Java 26
 - Maven
 - Docker Desktop (o Docker Engine) levantado
 

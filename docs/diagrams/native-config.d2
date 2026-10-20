@@ -1,0 +1,30 @@
+...@palette
+
+direction: down
+
+pom: "pom.xml · perfil native" {
+  class: accent
+  direction: right
+  p1: "java.version: 25"
+  p2: "native-maven-plugin 1.1.14"
+  p3: "quickBuild: true"
+}
+
+docker: "Dockerfile.native" {
+  direction: right
+  d1: "Build multietapa con\nnative-image-community:25"
+  d2: "Imagen final debian:bookworm-slim\n(solo el binario, sin JVM)"
+  d1 -> d2: "native:compile"
+}
+
+compose: "docker-compose.yml · app-native-vt" {
+  c1: "dockerfile: Dockerfile.native\npuerto 8082"
+}
+
+yml: "application-native-vt.yml" {
+  y1: "spring.threads.virtual.enabled: true"
+}
+
+pom -> docker.d1: "-Pnative" {class: accent-edge}
+docker.d2 -> compose.c1: "imagen"
+compose.c1 -> yml: "--spring.profiles.active=native-vt"

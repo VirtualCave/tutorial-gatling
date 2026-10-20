@@ -1,0 +1,20 @@
+# Build output (Maven, JBang simulations, native binaries)
+target/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Note: the Gatling reports under benchmarks/ are versioned on purpose,
+# so readers can open them without running the whole suite.

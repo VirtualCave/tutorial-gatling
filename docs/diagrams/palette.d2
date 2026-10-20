@@ -1,0 +1,58 @@
+# Shared palette for every tutorial diagram.
+#   navy               #0A1633  text, borders and arrows
+#   editorial-magenta  #C2185B  accent: the protagonist of each diagram
+#   white              #FFFFFF  background and node fill
+vars: {
+  d2-config: {
+    theme-id: 0
+    pad: 24
+    # Map every theme colour to the palette so no default colour leaks through.
+    theme-overrides: {
+      N1: "#0A1633"
+      N2: "#0A1633"
+      N3: "#0A1633"
+      N4: "#0A1633"
+      N5: "#FFFFFF"
+      N6: "#FFFFFF"
+      N7: "#FFFFFF"
+      B1: "#0A1633"
+      B2: "#0A1633"
+      B3: "#0A1633"
+      B4: "#FFFFFF"
+      B5: "#FFFFFF"
+      B6: "#FFFFFF"
+      AA2: "#0A1633"
+      AA4: "#FFFFFF"
+      AA5: "#FFFFFF"
+      AB4: "#FFFFFF"
+      AB5: "#FFFFFF"
+    }
+  }
+}
+style.fill: "#FFFFFF"
+
+**.style.fill: "#FFFFFF"
+**.style.stroke: "#0A1633"
+**.style.font-color: "#0A1633"
+**.style.border-radius: 4
+(** -> **)[*].style.stroke: "#0A1633"
+(** -> **)[*].style.font-color: "#0A1633"
+
+classes: {
+  accent: {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#C2185B"
+      font-color: "#C2185B"
+      stroke-width: 3
+      bold: true
+    }
+  }
+  accent-edge: {
+    style: {
+      stroke: "#C2185B"
+      font-color: "#C2185B"
+      stroke-width: 3
+    }
+  }
+}

@@ -8,21 +8,21 @@ spring:
     virtual:
       enabled: false
 
-# ── Simulación de base de datos ──────────────────────────────────────────────
-# Ajusta estos valores para controlar la presión en los tests de rendimiento.
-# El pool-size es la palanca principal: valores bajos exponen la diferencia
-# entre virtual threads (no bloquean OS-threads esperando el semáforo)
-# y threads clásicos (bloquean el OS-thread, limitando el throughput).
+# ── Database simulation ──────────────────────────────────────────────────────
+# Tune these values to control the pressure applied by the performance tests.
+# pool-size is the main lever: low values expose the difference between
+# virtual threads (they do not block OS threads while waiting on the semaphore)
+# and platform threads (they block the OS thread, limiting throughput).
 app:
   db:
-    pool-size: 1000              # evitar cuello de botella artificial del pool
-    pool-timeout-ms: 3000        # tolera espera de conexion en picos
-    read-base-ms: 12             # latencia base de lectura por PK (ms)
-    read-jitter-ms: 10           # jitter adicional en lecturas (ms)
-    write-base-ms: 20            # latencia base de escritura (ms)
-    write-jitter-ms: 16          # jitter adicional en escrituras (ms)
-    list-base-ms: 25             # latencia base de un SELECT paginado (ms)
-    list-per-row-micros: 150     # us adicionales por fila en un LIST
+    pool-size: 1000              # avoid an artificial pool bottleneck
+    pool-timeout-ms: 3000        # tolerate connection waits during peaks
+    read-base-ms: 12             # base latency of a PK read (ms)
+    read-jitter-ms: 10           # extra read jitter (ms)
+    write-base-ms: 20            # base write latency (ms)
+    write-jitter-ms: 16          # extra write jitter (ms)
+    list-base-ms: 25             # base latency of a paginated SELECT (ms)
+    list-per-row-micros: 150     # extra microseconds per row in a LIST
 
 management:
   endpoints:

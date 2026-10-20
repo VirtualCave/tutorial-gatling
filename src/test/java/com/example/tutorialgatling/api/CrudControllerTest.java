@@ -42,7 +42,7 @@ class CrudControllerTest {
                 .andExpect(jsonPath("$.createdAt").exists())
                 .andReturn();
 
-        // Extrae el ID del item creado
+        // Extract the ID of the created item
         String body = result.getResponse().getContentAsString();
         String id = body.replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
 
@@ -74,7 +74,7 @@ class CrudControllerTest {
                 .andExpect(jsonPath("$.name").value("Updated Widget"))
                 .andExpect(jsonPath("$.price").value(49.99))
                 .andExpect(jsonPath("$.category").value("sports"))
-                // updatedAt debe existir y no coincidir con createdAt (puede ser igual en test rápidos)
+                // updatedAt must exist (it may equal createdAt in very fast tests)
                 .andExpect(jsonPath("$.updatedAt").exists());
     }
 
@@ -111,7 +111,7 @@ class CrudControllerTest {
         String id = result.getResponse().getContentAsString()
                 .replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
 
-        // -999 sobre stock=100 → debe quedar en 0, nunca negativo
+        // -999 on stock=100 must clamp to 0, never negative
         mockMvc.perform(patch("/api/crud/items/" + id + "/stock?delta=-999"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stock").value(0));
@@ -131,7 +131,7 @@ class CrudControllerTest {
         mockMvc.perform(delete("/api/crud/items/" + id))
                 .andExpect(status().isNoContent());
 
-        // El ítem ya no debe existir
+        // The item must no longer exist
         mockMvc.perform(get("/api/crud/items/" + id))
                 .andExpect(status().isNotFound());
     }
@@ -162,7 +162,7 @@ class CrudControllerTest {
 
     @Test
     void shouldListItemsPaginated() throws Exception {
-        // Crea varios ítems
+        // Create several items
         for (int i = 0; i < 5; i++) {
             String json = String.format(java.util.Locale.US,
                     "{\"name\":\"Item %d\",\"description\":\"Desc\",\"price\":%.2f,\"category\":\"books\",\"stock\":%d}",

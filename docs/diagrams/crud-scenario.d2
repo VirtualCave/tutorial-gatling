@@ -1,0 +1,24 @@
+...@palette
+
+direction: right
+
+feeder: "Feeder circular\n500 ítems deterministas" {shape: cylinder}
+
+loop: "repeat(iterationsPerUser)" {
+  class: accent
+  style.font-color: "#C2185B"
+  direction: right
+  c: "1 · POST\n/items/{id}\n201"
+  g1: "2 · GET\n/items/{id}\n200"
+  l: "3 · GET\n/items?category\n200"
+  u: "4 · PUT\n/items/{id}\n200"
+  g2: "5 · GET\n/items/{id}\n200"
+  p: "6 · PATCH\n/items/{id}/stock\n200"
+  d: "7 · DELETE\n/items/{id}\n204"
+  c -> g1 -> l -> u -> g2 -> p -> d
+}
+
+pause: "pausa aleatoria 20–80 ms\nentre cada petición" {shape: text}
+
+feeder -> loop.c: "name, category,\nprice, stock"
+loop -> pause {style.stroke-dash: 3}

@@ -22,10 +22,10 @@ services:
       dockerfile: Dockerfile.jvm
     environment:
       SPRING_PROFILES_ACTIVE: vt
-      # parallelism=1  → carrier-thread pool alineado con cpus:1.0, evita que
-      #                   el ForkJoinPool cree N carriers que compiten con quota.
-      # maxPoolSize=256 → permite carriers extra sólo cuando un VT está pinado
-      #                   (bloque synchronized), sin desperdiciar CPU idle.
+      # parallelism=1   -> carrier-thread pool aligned with cpus: 1.0, so the
+      #                    ForkJoinPool does not create N carriers fighting for quota.
+      # maxPoolSize=256  -> allows extra carriers only when a virtual thread is
+      #                    pinned (e.g. blocked in native code), without wasting idle CPU.
       JAVA_TOOL_OPTIONS: >-
         -Xms500m -Xmx500m
         -Djdk.virtualThreadScheduler.parallelism=1

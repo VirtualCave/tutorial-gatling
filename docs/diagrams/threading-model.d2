@@ -1,0 +1,30 @@
+...@palette
+
+direction: right
+
+classic: "JVM clásica · platform threads" {
+  direction: down
+  pool: "Pool de Tomcat\n(200 hilos de plataforma)"
+  os: "200 hilos del SO\n~1 MB de stack cada uno"
+  wait: "Hilo bloqueado mientras\nespera la «BD» (sleep / semáforo)"
+  pool -> os: "1 : 1"
+  os -> wait
+}
+
+vt: "JVM · virtual threads" {
+  direction: down
+  vts: "Miles de virtual threads\n(uno por petición)"
+  carrier: "Carrier thread\n(parallelism = 1)" {class: accent}
+  park: "Al bloquear, el VT se desmonta\ny el carrier atiende a otro"
+  vts -> carrier: "N : 1 (montaje)" {class: accent-edge}
+  carrier -> park
+}
+
+limit: "Límite de admisión" {
+  direction: down
+  c1: "classic: tamaño del pool de hilos"
+  c2: "VT: server.tomcat.max-connections = 600"
+}
+
+classic.pool -> limit.c1 {style.stroke-dash: 3}
+vt.vts -> limit.c2 {style.stroke-dash: 3}

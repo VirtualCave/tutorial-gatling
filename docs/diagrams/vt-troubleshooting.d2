@@ -1,0 +1,22 @@
+...@palette
+
+direction: right
+
+s1: "CPU alta incluso\ncon poca carga"
+s2: "Muchos 503 o\ntimeouts en stress"
+s3: "Rendimiento similar\nal clásico"
+
+c1: "parallelism mayor que\nlas CPUs disponibles" {class: accent}
+c2: "max-connections bajo o\npool-timeout-ms agresivo" {class: accent}
+c3: "Anclaje por código nativo\no CPU saturada" {class: accent}
+
+f1: "Alinear parallelism\ncon cpus"
+f2: "Subir ambos valores de\nforma progresiva"
+f3: "Grabar con JFR el evento\njdk.VirtualThreadPinned\ny revisar el uso de CPU"
+
+s1 -> c1: causa
+s2 -> c2: causa
+s3 -> c3: causa
+c1 -> f1: solución
+c2 -> f2: solución
+c3 -> f3: solución

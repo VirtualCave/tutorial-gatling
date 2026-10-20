@@ -3,27 +3,27 @@ spring:
     virtual:
       enabled: true
 
-# ── Tomcat: backpressure explícito para Virtual Threads ──────────────────────
-# Con VT, Tomcat no usa pool de OS-threads → no hay límite natural de admisión.
-# max-connections actúa como válvula de control de flujo en el conector NIO,
-# evitando que cientos de VTs compitan simultáneamente por el carrier thread
-# cuando el CPU es el cuello de botella (no el I/O).
+# ── Tomcat: explicit backpressure for virtual threads ────────────────────────
+# With virtual threads Tomcat has no OS-thread pool, so there is no natural
+# admission limit. max-connections acts as a flow-control valve in the NIO
+# connector, preventing hundreds of virtual threads from competing for the
+# carrier thread at the same time when the CPU (not I/O) is the bottleneck.
 server:
   tomcat:
-    # ~3× la capacidad efectiva del modo classic (200 threads).
-    # Permite que VT atienda más conexiones que classic, pero evita la
-    # saturación de scheduling cuando todos compiten por 1 CPU carrier.
+    # ~3x the effective capacity of classic mode (200 threads).
+    # Lets virtual threads serve more connections than classic while avoiding
+    # scheduler saturation when everything competes for a single CPU carrier.
     max-connections: 600
-    # Backlog TCP adicional: conexiones que esperan ser aceptadas por el NIO
-    # connector antes de que el OS las rechace con TCP RST (fallo rápido).
+    # Extra TCP backlog: connections waiting to be accepted by the NIO
+    # connector before the OS rejects them with TCP RST (fail fast).
     accept-count: 300
     connection-timeout: 10000ms
 
-# ── FakeDB: fail-fast bajo saturación de CPU ─────────────────────────────────
-# pool-size=1000 → el semáforo no es el cuello de botella (lo es el CPU).
-# pool-timeout-ms más corto devuelve 503 en 1.5 s si el semáforo se agota,
-# en lugar de acumular VTs que después hacen timeout a los 8 000 ms de Gatling.
+# ── FakeDB: fail fast under CPU saturation ───────────────────────────────────
+# pool-size=1000 means the semaphore is not the bottleneck (the CPU is).
+# A shorter pool-timeout-ms returns 503 after 1.5 s when the semaphore is
+# exhausted, instead of piling up virtual threads that later hit Gatling's
+# 8,000 ms request timeout.
 app:
   db:
     pool-timeout-ms: 1500
-

@@ -1,0 +1,20 @@
+{
+  "aliases": {
+    "simulate": {
+      "script-ref": "jbang/Simulate.java",
+      "description": "Runs the CRUD Gatling simulation against a running application (smoke, baseline or stress)."
+    },
+    "compare": {
+      "script-ref": "jbang/Compare.java",
+      "description": "Regenerates benchmarks/comparison-baseline-stress.md from the stored Gatling reports."
+    },
+    "diagrams": {
+      "script-ref": "jbang/Diagrams.java",
+      "description": "Renders the D2 diagrams in docs/diagrams to SVG files in docs/img."
+    },
+    "screenshots": {
+      "script-ref": "jbang/ReportScreenshots.java",
+      "description": "Captures screenshots of the stored Gatling HTML reports into docs/img/gatling (no load test is run)."
+    }
+  }
+}

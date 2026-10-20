@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.6</version>
+        <version>4.1.1</version>
         <relativePath/>
     </parent>
 
@@ -14,12 +14,12 @@
     <artifactId>tutorial-gatling</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>tutorial-gatling</name>
-    <description>Tutorial de rendimiento con Spring Boot</description>
+    <description>Performance tutorial with Spring Boot and Gatling</description>
 
     <properties>
-        <java.version>25</java.version>
-        <maven.compiler.release>25</maven.compiler.release>
-        <gatling.version>3.12.0</gatling.version>
+        <java.version>26</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <gatling.version>3.16.0</gatling.version>
     </properties>
 
     <dependencies>
@@ -82,7 +82,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.5.2</version>
+                <version>3.6.0</version>
                 <configuration>
                     <includes>
                         <include>**/*BaselinePerformanceIT.java</include>
@@ -101,19 +101,19 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.3.0</version>
+                <version>3.6.4</version>
                 <executions>
                     <execution>
-                        <id>generate-comparativa-baseline-stress</id>
+                        <id>generate-baseline-stress-comparison</id>
                         <phase>verify</phase>
                         <goals>
                             <goal>java</goal>
                         </goals>
                         <configuration>
-                            <mainClass>com.example.tutorialgatling.perf.ComparativaReportGenerator</mainClass>
+                            <mainClass>com.example.tutorialgatling.perf.ComparisonReportGenerator</mainClass>
                             <arguments>
                                 <argument>${project.basedir}/benchmarks</argument>
-                                <argument>${project.basedir}/benchmarks/comparativa-baseline-stress.md</argument>
+                                <argument>${project.basedir}/benchmarks/comparison-baseline-stress.md</argument>
                             </arguments>
                             <classpathScope>test</classpathScope>
                         </configuration>
@@ -126,15 +126,23 @@
     <profiles>
         <profile>
             <id>native</id>
+            <properties>
+                <!-- GraalVM native-image is not released for every JDK feature version.
+                     The latest Community build targets JDK 25, so the native binary is
+                     compiled with release 25. The code base does not use JDK 26 APIs. -->
+                <java.version>25</java.version>
+                <!-- Faster, less optimised build; override with -DquickBuild=false. -->
+                <quickBuild>true</quickBuild>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
-                        <version>0.10.2</version>
+                        <version>1.1.14</version>
                         <extensions>true</extensions>
                         <configuration>
-                            <quickBuild>true</quickBuild>
+                            <quickBuild>${quickBuild}</quickBuild>
                         </configuration>
                     </plugin>
                 </plugins>

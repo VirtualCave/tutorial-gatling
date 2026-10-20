@@ -3,8 +3,8 @@ package com.example.tutorialgatling.model;
 import java.util.List;
 
 /**
- * Resultado paginado, análogo a lo que devolvería Spring Data JPA con Pageable.
- * Permite que la simulación de carga ejercite la paginación como lo haría una app real.
+ * Paginated result, similar to what Spring Data JPA returns for a Pageable query.
+ * Lets the load simulation exercise pagination the way a real application would.
  */
 public record PageResult<T>(
         List<T> content,

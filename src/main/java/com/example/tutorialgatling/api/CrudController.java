@@ -21,21 +21,21 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
- * REST controller para el benchmark CRUD.
+ * REST controller used by the CRUD benchmark.
  * <p>
- * Expone los verbos típicos de una API de productos/recursos:
+ * Exposes the typical verbs of a product/resource API:
  * <ul>
  *   <li>POST   /api/crud/items        → create  (201 Created)</li>
  *   <li>GET    /api/crud/items        → list paginated (200 OK)</li>
  *   <li>GET    /api/crud/items/{id}   → get by id (200 / 404)</li>
  *   <li>PUT    /api/crud/items/{id}   → full update (200 / 404)</li>
- *   <li>PATCH  /api/crud/items/{id}/stock → ajuste de stock (200 / 404)</li>
+ *   <li>PATCH  /api/crud/items/{id}/stock → stock adjustment (200 / 404)</li>
  *   <li>DELETE /api/crud/items/{id}   → delete (204 / 404)</li>
- *   <li>DELETE /api/crud/items        → truncate (204, usado en setup)</li>
- *   <li>GET    /api/crud/stats        → métricas del pool de conexiones simulado</li>
+ *   <li>DELETE /api/crud/items        → truncate (204, used during setup)</li>
+ *   <li>GET    /api/crud/stats        → simulated connection pool metrics</li>
  * </ul>
- * Cada petición pasa por {@link com.example.tutorialgatling.service.FakeDbService}
- * que impone latencia y límite de concurrencia para simular una BD real.
+ * Every request goes through {@link com.example.tutorialgatling.service.FakeDbService},
+ * which adds latency and a concurrency limit to emulate a real database.
  */
 @RestController
 @RequestMapping("/api/crud")
@@ -93,8 +93,8 @@ public class CrudController {
     }
 
     /**
-     * Ajuste parcial de stock (operación muy común en e-commerce).
-     * Simula una query atómica del tipo: UPDATE items SET stock = stock + ? WHERE id = ?
+     * Partial stock adjustment (a very common e-commerce operation).
+     * Emulates an atomic query such as: UPDATE items SET stock = stock + ? WHERE id = ?
      */
     @PatchMapping("/items/{id}/stock")
     public Item adjustStock(@PathVariable String id,
@@ -122,26 +122,26 @@ public class CrudController {
         }
     }
 
-    /** Truncate completo — usado en setup/teardown del benchmark. */
+    /** Full truncate, used during benchmark setup/teardown. */
     @DeleteMapping("/items")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clearItems() {
         dbService.clearAll();
     }
 
-    // ── Métricas ──────────────────────────────────────────────────────────────
+    // ── Metrics ────────────────────────────────────────────────────────────────
 
     @GetMapping("/stats")
     public Map<String, Object> stats() {
         Map<String, Object> poolStats = dbService.poolStats();
-        // Añadimos timestamp para facilitar correlación con logs de Gatling
+        // Include a timestamp to ease correlation with Gatling logs
         return Map.of(
                 "db", poolStats,
                 "timestamp", Instant.now().toString()
         );
     }
 
-    // ── Validación ────────────────────────────────────────────────────────────
+    // ── Validation ────────────────────────────────────────────────────────────
 
     private void validateRequest(ItemRequest request) {
         if (request == null || request.name() == null || request.name().isBlank()) {

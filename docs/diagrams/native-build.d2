@@ -1,0 +1,12 @@
+...@palette
+
+direction: right
+
+dist: "maven-dist\nmaven:3.9.16-eclipse-temurin-25\n(solo aporta Maven)"
+deps: "deps\nnative-image-community:25\nmvn dependency:go-offline"
+build: "build\nmvn -Pnative native:compile\n(AOT de Spring + native-image)" {class: accent}
+final: "imagen final\ndebian:bookworm-slim\n/app/tutorial-gatling (sin JVM)"
+
+dist -> deps: "COPY /usr/share/maven"
+deps -> build: "src/main"
+build -> final: "binario ELF"

@@ -3,20 +3,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="shortcut icon" type="image/x-icon" href="style/favicon.ico"/>
-<link href="style/style.css" rel="stylesheet" type="text/css" />
-<link href="style/bootstrap.min.css" rel="stylesheet" type="text/css" />
-<script src="js/jquery-3.5.1.min.js"></script>
+<link rel="shortcut icon" type="image/x-icon" href="style/favicon.ico">
+<link href="style/style.css" rel="stylesheet" type="text/css">
+<link href="style/bootstrap.min.css" rel="stylesheet" type="text/css">
+<script src="js/jquery-3.7.1.slim.min.js"></script>
 <script src="js/bootstrap.min.js"></script>
 <script src="js/gatling.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/ellipsis.js"></script>
-<script src="js/all_sessions.js"></script>
-<script src="js/stats.js"></script>
 <script src="js/highstock.js"></script>
 <script src="js/highcharts-more.js"></script>
 <script src="js/theme.js"></script>
-<script src="js/unpack.js"></script>
+<script src="js/stats.js"></script>
 <title>Gatling Stats - Global Information</title>
 </head>
 <body>
@@ -36,14 +34,14 @@
 <div class="frise"></div>
 <div class="head">
   <div class="gatling-open-source">
-    <a class="gatling-logo gatling-logo-light" href="https://gatling.io" target="blank_" title="Gatling Home Page"><img alt="Gatling" src="style/logo-light.svg"/></a>
-    <a class="gatling-logo gatling-logo-dark" href="https://gatling.io" target="blank_" title="Gatling Home Page"><img alt="Gatling" src="style/logo-dark.svg"/></a>
+    <a class="gatling-logo gatling-logo-light" href="https://gatling.io" target="blank_" title="Gatling Home Page"><img alt="Gatling" src="style/logo-light.svg"></a>
+    <a class="gatling-logo gatling-logo-dark" href="https://gatling.io" target="blank_" title="Gatling Home Page"><img alt="Gatling" src="style/logo-dark.svg"></a>
     <a class="gatling-documentation" href="https://gatling.io/docs/" target="_blank">Documentation</a>
   </div>
   <div class="nav spacer"></div>
-  <a class="enterprise" href="https://gatling.io/enterprise/next-step/" target="_blank"><strong>Try</strong>
-    <img class="logo-enterprise-light" alt="Gatling Enterprise" src="style/logo-enterprise-light.svg"/>
-    <img class="logo-enterprise-dark" alt="Gatling Enterprise" src="style/logo-enterprise-dark.svg"/>
+  <a class="enterprise" href="https://gatling.io/enterprise/next-step/" target="_blank">
+    <span class="button-text-state">Try Enterprise Edition</span>
+    <span class="button-text-hover">Try Enterprise Edition</span>
   </a>
   <button id="theme-toggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle user interface mode">
     <span class="toggle-dark"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
@@ -52,29 +50,36 @@
 </div>
 <div class="container details">
   <div class="nav">
-    <ul></ul>
+    <ul><li><a class="item" href="#RangesContainerId"><span class="nav-label">Ranges</span></a></li>
+<li><a class="item" href="#StatsContainerId"><span class="nav-label">Stats</span></a></li>
+<li><a class="item" href="#UserStartRateContainerId"><span class="nav-label">Users start rate</span></a></li>
+<li><a class="item" href="#MaxConcurrentUsersContainerId"><span class="nav-label">Concurrent users</span></a></li>
+<li><a class="item" href="#ResponseTimeDistributionContainerId"><span class="nav-label">Response time distribution</span></a></li>
+<li><a class="item" href="#ResponseTimeContainerId"><span class="nav-label">Response time percentiles</span></a></li>
+<li><a class="item" href="#RequestsContainerId"><span class="nav-label">Requests / sec</span></a></li>
+<li><a class="item" href="#ResponsesContainerId"><span class="nav-label">Responses / sec</span></a></li></ul>
   </div>
-    <div class="cadre">
-      <div class="content">
-        <div class="content-header">
-          <div class="onglet">
-            CrudSimulation
+  <div class="cadre">
+    <div class="content">
+      <div class="content-header">
+        <div class="onglet">
+          CrudSimulation
+        </div>
+        <div class="sous-menu" id="sousMenu">
+          <div class="sous-menu-spacer">
+            <div class="item ouvert"><a href="index.html">Global</a></div>
+<div class="item"><a id="details_link" href="req_create-item--540067516.html">Details</a></div>
           </div>
-          <div class="sous-menu" id="sousMenu">
-            <div class="sous-menu-spacer">
-              <div class="item ouvert"><a href="index.html">Global</a></div>
-                <div class="item "><a id="details_link" href="#">Details</a></div>
-              </div>
-            </div>
-          </div>
-          <div class="content-in">
-            <div class="container-article">
-            <div class="article">
-              
-              
+        </div>
+      </div>
+      <div class="content-in">
+        <div class="container-article">
+          <div class="article">
+            
+            
 <div class="schema-container">
 
-            <div id="ranges" class="schema ranges">
+            <div id="RangesContainerId" class="schema ranges">
             </div>
 
             <div class="schema polar">
@@ -85,11 +90,11 @@
   <span class="simulation-information-title">Gatling Version</span>
     <span class="simulation-information-item">
       <span class="simulation-information-label">Version: </span>
-      <span>3.12.0</span>
+      <span>3.16.0</span>
     </span>
     <span class="simulation-information-item">
       <span class="simulation-information-label">Released: </span>
-      <span>2024-09-09</span>
+      <span>2026-09-29</span>
     </span>
   </div>
   <div id="simulation-information" class="simulation-version-information">
@@ -97,11 +102,11 @@
     <div class="simulation-information-container">
       <span class="simulation-information-item">
         <span class="simulation-information-label">Date: </span>
-        <span>2026-06-01 11:47:55 GMT</span>
+        <span>2026-10-19 12:39:49 GMT</span>
       </span>
       <span class="simulation-information-item">
         <span class="simulation-information-label">Duration: </span>
-        <span>41s </span>
+        <span>42s </span>
       </span>
       <span class="simulation-tooltip simulation-information-item description" title="Description" data-content="native-virtual-threads-stress">
         <span class="simulation-information-label">Description: </span>
@@ -114,7 +119,7 @@
 </div>
 
                       <div id="statistics_table_container">
-                        <div id="stats" class="statistics extensible-geant collapsed">
+                        <div id="StatsContainerId" class="statistics extensible-geant collapsed">
                             <div class="title">
                               <div id="statistics_title" class="title_base"><span class="title_base_stats">Stats</span><span class="expand-table">Fixed height</span><span id="toggle-stats" class="toggle-table"></span><span class="collapse-table">Full size</span></div>
                               <div class="right">
@@ -147,10 +152,210 @@
 <th id="col-14" class="header sortable"><span><abbr title="Standard Deviation">Std Dev</abbr></span></th>
                                       </tr>
                                   </thead>
-                                  <tbody></tbody>
+                                  <tbody><tr id="ROOT" >
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="ROOT" style="margin-left: 0px;" class="expand-button ">&nbsp;</span>
+        <a href="index.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-ROOT" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-ROOT')" id="stats-table-ROOT" class="ellipsed-name">All Requests</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">36960</td>
+  <td class="value ok col-3">36960</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">859.53</td>
+  <td class="value total col-7">12</td>
+  <td class="value total col-8">28</td>
+  <td class="value total col-9">36</td>
+  <td class="value total col-10">57</td>
+  <td class="value total col-11">98</td>
+  <td class="value total col-12">178</td>
+  <td class="value total col-13">32</td>
+  <td class="value total col-14">16</td>
+</tr></tbody>
                               </table>
                               <table id="container_statistics_body" class="statistics-in extensible-geant">
-                                  <tbody></tbody>
+                                  <tbody><tr id="req_create-item--540067516" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_create-item--540067516" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_create-item--540067516.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_create-item--540067516" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_create-item--540067516')" id="stats-table-req_create-item--540067516" class="ellipsed-name">create-item</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">20</td>
+  <td class="value total col-8">30</td>
+  <td class="value total col-9">35</td>
+  <td class="value total col-10">66</td>
+  <td class="value total col-11">148</td>
+  <td class="value total col-12">178</td>
+  <td class="value total col-13">34</td>
+  <td class="value total col-14">20</td>
+</tr><tr id="req_get-created-ite--278339601" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_get-created-ite--278339601" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_get-created-ite--278339601.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_get-created-ite--278339601" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_get-created-ite--278339601')" id="stats-table-req_get-created-ite--278339601" class="ellipsed-name">get-created-item</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">12</td>
+  <td class="value total col-8">19</td>
+  <td class="value total col-9">22</td>
+  <td class="value total col-10">44</td>
+  <td class="value total col-11">66</td>
+  <td class="value total col-12">100</td>
+  <td class="value total col-13">21</td>
+  <td class="value total col-14">10</td>
+</tr><tr id="req_list-items--733004335" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_list-items--733004335" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_list-items--733004335.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_list-items--733004335" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_list-items--733004335')" id="stats-table-req_list-items--733004335" class="ellipsed-name">list-items</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">26</td>
+  <td class="value total col-8">28</td>
+  <td class="value total col-9">28</td>
+  <td class="value total col-10">63</td>
+  <td class="value total col-11">105</td>
+  <td class="value total col-12">172</td>
+  <td class="value total col-13">32</td>
+  <td class="value total col-14">15</td>
+</tr><tr id="req_update-item--619939433" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_update-item--619939433" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_update-item--619939433.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_update-item--619939433" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_update-item--619939433')" id="stats-table-req_update-item--619939433" class="ellipsed-name">update-item</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">20</td>
+  <td class="value total col-8">30</td>
+  <td class="value total col-9">35</td>
+  <td class="value total col-10">60</td>
+  <td class="value total col-11">98</td>
+  <td class="value total col-12">160</td>
+  <td class="value total col-13">33</td>
+  <td class="value total col-14">14</td>
+</tr><tr id="req_get-updated-ite-1540598268" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_get-updated-ite-1540598268" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_get-updated-ite-1540598268.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_get-updated-ite-1540598268" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_get-updated-ite-1540598268')" id="stats-table-req_get-updated-ite-1540598268" class="ellipsed-name">get-updated-item</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">12</td>
+  <td class="value total col-8">19</td>
+  <td class="value total col-9">22</td>
+  <td class="value total col-10">38</td>
+  <td class="value total col-11">64</td>
+  <td class="value total col-12">106</td>
+  <td class="value total col-13">20</td>
+  <td class="value total col-14">9</td>
+</tr><tr id="req_adjust-stock--215737512" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_adjust-stock--215737512" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_adjust-stock--215737512.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_adjust-stock--215737512" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_adjust-stock--215737512')" id="stats-table-req_adjust-stock--215737512" class="ellipsed-name">adjust-stock</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">32</td>
+  <td class="value total col-8">47</td>
+  <td class="value total col-9">52</td>
+  <td class="value total col-10">67</td>
+  <td class="value total col-11">118</td>
+  <td class="value total col-12">167</td>
+  <td class="value total col-13">49</td>
+  <td class="value total col-14">13</td>
+</tr><tr id="req_delete-item--1168315915" data-parent="ROOT">
+  <td class="total col-1">
+    <div class="expandable-container">
+      <span id="req_delete-item--1168315915" style="margin-left: 0px;" class="expand-button hidden">&nbsp;</span>
+        <a href="req_delete-item--1168315915.html" class="withTooltip">
+          <span class="table-cell-tooltip" id="parent-stats-table-req_delete-item--1168315915" data-toggle="popover" data-placement="right" data-container="body" data-content="">
+            <span onmouseover="isEllipsed('stats-table-req_delete-item--1168315915')" id="stats-table-req_delete-item--1168315915" class="ellipsed-name">delete-item</span>
+          </span>
+        </a>
+      <span class="value" style="display:none;">0</span>
+    </div>
+  </td>
+  <td class="value total col-2">5280</td>
+  <td class="value ok col-3">5280</td>
+  <td class="value ko col-4">0</td>
+  <td class="value ko col-5">0</td>
+  <td class="value total col-6">122.79</td>
+  <td class="value total col-7">20</td>
+  <td class="value total col-8">30</td>
+  <td class="value total col-9">34</td>
+  <td class="value total col-10">44</td>
+  <td class="value total col-11">72</td>
+  <td class="value total col-12">153</td>
+  <td class="value total col-13">31</td>
+  <td class="value total col-14">9</td>
+</tr></tbody>
                               </table>
                             </div>
                         </div>
@@ -161,95 +366,64 @@
     <div id="statistics_table_modal_content" class="statistics-table-modal-content"></div>
   </div>
 </dialog>
-<script>
-function openStatisticsTableModal () {
-  const statsTable = document.getElementById("stats");
-  const statsTableModal = document.getElementById("statistics_table_modal");
-  const fullScreenButton = document.getElementById("statistics_full_screen");
-
-  fullScreenButton.disabled = true;
-
-  if (typeof statsTableModal.showModal === "function") {
-    const statsTableModalContent = document.getElementById("statistics_table_modal_content");
-
-    statsTableModalContent.innerHTML = "";
-    statsTableModalContent.appendChild(statsTable);
-    statsTableModal.showModal();
-
-    statsTableModal.addEventListener("close", function () {
-      const container = document.getElementById("statistics_table_container");
-
-      container.appendChild(statsTable);
-      fullScreenButton.disabled = false;
-    });
-  } else {
-    const incompatibleBrowserVersionMessage = document.createElement("div");
-
-    incompatibleBrowserVersionMessage.innerText = "Sorry, the <dialog> API is not supported by this browser.";
-    statsTable.insertBefore(incompatibleBrowserVersionMessage, statsTable.children[0]);
-  }
-}
-
-function closeStatisticsTableModal () {
-  const statsTableModal = document.getElementById("statistics_table_modal");
-
-  statsTableModal.close();
-}
-</script>
 
             <div class="schema geant">
-              <div id="active_users" class="geant"></div>
+              <div id="UserStartRateContainerId" class="geant"></div>
             </div>
 
             <div class="schema geant">
-              <div id="responsetimeDistributionContainer" class="geant"></div>
+              <div id="MaxConcurrentUsersContainerId" class="geant"></div>
             </div>
 
             <div class="schema geant">
-              <div id="responsetimepercentilesovertimeokPercentilesContainer" class="geant"></div>
+              <div id="ResponseTimeDistributionContainerId" class="geant"></div>
             </div>
 
             <div class="schema geant">
-                <div id="requests" class="geant"></div>
+              <div id="ResponseTimeContainerId" class="geant"></div>
             </div>
 
             <div class="schema geant">
-                <div id="responses" class="geant"></div>
+                <div id="RequestsContainerId" class="geant"></div>
             </div>
 
+            <div class="schema geant">
+                <div id="ResponsesContainerId" class="geant"></div>
             </div>
+
           </div>
         </div>
       </div>
     </div>
+  </div>
 </div>
 <script>
-    var pageStats = stats.stats;
     $(document).ready(function() {
         $('.simulation-tooltip').popover({trigger:'hover', placement:'left'});
-        setDetailsLinkUrl();
-        setGlobalMenu();
+        
         setActiveMenu();
-        fillStats(pageStats);
         
 Highcharts.setOptions({
   global: { useUTC: false }
 });
 
-var rangesChart = new Highcharts.Chart({
+new Highcharts.Chart({
   chart: {
-    renderTo: 'ranges',
+    renderTo: 'RangesContainerId',
     marginRight: 100
   },
   credits: { enabled: false },
   legend: { enabled: false },
-  title: { text: 'A title to let highcharts reserve the place for the title set later' },
+  title: {
+    text: '<span class="chart_title">Response Time Ranges</span>',
+    useHTML: true
+  },
   xAxis: {
     categories: [
-      pageStats.group1.htmlName,
-      pageStats.group2.htmlName,
-      pageStats.group3.htmlName,
-      pageStats.group4.htmlName
+      "t < 800 ms",
+      "t >= 800 ms <br> t < 1200 ms",
+      "t >= 1200 ms",
+      "failed"
     ]
   },
   yAxis: {
@@ -278,19 +452,19 @@ var rangesChart = new Highcharts.Chart({
       type: 'column',
       data: [{
       	color: '#68b65c',
-      	y: pageStats.group1.count
+      	y: 36960
       },
       {
       	color: '#FFDD00',
-      	y: pageStats.group2.count
+      	y: 0
       },
       {
       	color: '#FFA900',
-      	y: pageStats.group3.count
+      	y: 0
       },
       {
       	color: '#f15b4f',
-      	y: pageStats.group4.count
+      	y: 0
       }]
     },
     {
@@ -298,23 +472,23 @@ var rangesChart = new Highcharts.Chart({
       name: 'Percentages',
       data: [
         {
-          name: pageStats.group1.name,
-          y: pageStats.group1.percentage,
+          name: "t < 800 ms",
+          y: 100.0,
           color: '#68b65c'
         },
         {
-          name: pageStats.group2.name,
-          y: pageStats.group2.percentage,
+          name: "800 ms <= t < 1200 ms",
+          y: 0.0,
           color: '#FFDD00'
         },
         {
-          name: pageStats.group3.name,
-          y: pageStats.group3.percentage,
+          name: "t >= 1200 ms",
+          y: 0.0,
           color: '#FFA900'
         },
         {
-          name: pageStats.group4.name,
-          y: pageStats.group4.percentage,
+          name: "failed",
+          y: 0.0,
           color: '#f15b4f'
         }
       ],
@@ -326,33 +500,7 @@ var rangesChart = new Highcharts.Chart({
   ]
 });
 
-rangesChart.setTitle({
-  text: '<span class="chart_title">Response Time Ranges</span>',
-  useHTML: true
-});
-
-function numberOfRequestsDataForGroup(group) {
-  var data = {names: [], oks: [], kos: []};
-
-  $.each(group.contents, function(contentName, content) {
-    if (content.type == 'GROUP') {
-      var result = numberOfRequestsDataForGroup(content);
-      data.names = data.names.concat(result.names);
-      data.oks = data.oks.concat(result.oks);
-      data.kos = data.kos.concat(result.kos);
-    }
-    else if (content.type == 'REQUEST') {
-      data.names.push(content.path);
-      data.oks.push(parseInt(content.stats.numberOfRequests.ok));
-      data.kos.push(parseInt(content.stats.numberOfRequests.ko));
-    }
-  });
-
-  return data;
-}
-
-var numberOfRequestsData = numberOfRequestsDataForGroup(stats);
-var tickInterval = Math.ceil(numberOfRequestsData.names.length / 1000);
+var tickInterval = 1.0;
 
 new Highcharts.Chart({
   chart: {
@@ -372,7 +520,7 @@ new Highcharts.Chart({
   xAxis:{
     tickmarkPlacement:'on',
     tickInterval: tickInterval,
-    categories:numberOfRequestsData.names,
+    categories: ['create-item', 'get-created-item', 'list-items', 'update-item', 'get-updated-item', 'adjust-stock', 'delete-item'],
     labels:{ enabled:false }
   },
   yAxis:{
@@ -395,12 +543,12 @@ new Highcharts.Chart({
   series:[
       {
       name:'OK',
-      data:numberOfRequestsData.oks,
+      data:[5280, 5280, 5280, 5280, 5280, 5280, 5280],
       color:"#68b65c"
     },
     {
       name:'KO',
-      data:numberOfRequestsData.kos,
+      data:[0, 0, 0, 0, 0, 0, 0],
       color:"#f15b4f"
     }
   ]
@@ -408,99 +556,18 @@ new Highcharts.Chart({
 
 	    $('#container_exceptions').sortable('#container_exceptions');
     
-
-function generateHtmlRow(request, level, index, parent, group) {
-    if (request.name == 'All Requests')
-        var url = 'index.html';
-    else
-        var url = request.pathFormatted + '.html';
-
-    if (group)
-        var expandButtonStyle = '';
-    else
-        var expandButtonStyle = ' hidden';
-
-    if (request.stats.numberOfRequests.total != 0)
-        var koPercent = (request.stats.numberOfRequests.ko * 100 / request.stats.numberOfRequests.total).toFixed(2);
-    else
-        var koPercent = '-'
-
-    return '<tr id="' + request.pathFormatted + '" data-parent=' + parent + '> \
-        <td class="total col-1"> \
-          <div class="expandable-container"> \
-            <span id="' + request.pathFormatted + '" style="margin-left: ' + (level * 10) + 'px;" class="expand-button' + expandButtonStyle + '">&nbsp;</span> \
-            <a href="' + url +'" class="withTooltip">' + ellipsedLabel({ name: request.name, parentClass: "table-cell-tooltip" }) + '</a><span class="value" style="display:none;">' + index + '</span> \
-          </div> \
-        </td> \
-        <td class="value total col-2">' + request.stats.numberOfRequests.total + '</td> \
-        <td class="value ok col-3">' + request.stats.numberOfRequests.ok + '</td> \
-        <td class="value ko col-4">' + request.stats.numberOfRequests.ko + '</td> \
-        <td class="value ko col-5">' + koPercent + '</td> \
-        <td class="value total col-6">' + request.stats.meanNumberOfRequestsPerSecond.total + '</td> \
-        <td class="value total col-7">' + request.stats.minResponseTime.total + '</td> \
-        <td class="value total col-8">' + request.stats.percentiles1.total + '</td> \
-        <td class="value total col-9">' + request.stats.percentiles2.total + '</td> \
-        <td class="value total col-10">' + request.stats.percentiles3.total + '</td> \
-        <td class="value total col-11">' + request.stats.percentiles4.total + '</td> \
-        <td class="value total col-12">' + request.stats.maxResponseTime.total + '</td> \
-        <td class="value total col-13">' + request.stats.meanResponseTime.total + '</td> \
-        <td class="value total col-14">' + request.stats.standardDeviation.total + '</td> \
-        </tr>';
-}
-
-function generateHtmlRowsForGroup(group, level, index, parent) {
-    var buffer = '';
-
-    if (!parent)
-        parent = 'ROOT';
-    else {
-        buffer += generateHtmlRow(group, level - 1, index, parent, true);
-        index++;
-        parent = group.pathFormatted;
-    }
-
-    $.each(group.contents, function(contentName, content) {
-        if (content.type == 'GROUP') {
-            var result = generateHtmlRowsForGroup(content, level + 1, index, parent);
-            buffer += result.html;
-            index = result.index;
-        }
-        else if (content.type == 'REQUEST') {
-            buffer += generateHtmlRow(content, level, index, parent);
-            index++;
-        }
-    });
-
-    return { html: buffer, index: index };
-}
-
-$('#container_statistics_head tbody').append(generateHtmlRow(stats, 0, 0));
-
-var lines = generateHtmlRowsForGroup(stats, 0, 0);
-$('#container_statistics_body tbody').append(lines.html);
-
 $('#container_statistics_head').sortable('#container_statistics_body');
 $('.statistics').expandable();
 
-if (lines.index < 30) {
-    $('#statistics_title span').attr('style', 'display: none;');
-} else {
-    $('#statistics_title').addClass('title_collapsed');
-    $('#statistics_title').click(function() {
-        $('#toggle-stats').toggleClass("off");
-        $(this).toggleClass('title_collapsed').toggleClass('title_expanded');
-        $('#container_statistics_body').parent().toggleClass('scrollable').toggleClass('');
-    });
-}
+$('#statistics_title span').attr('style', 'display: none;');
+
 $('.table-cell-tooltip').popover({trigger:'hover'});
 
 	    $('#container_errors').sortable('#container_errors');
     
-allUsersData.yAxis = 0;
-
-var allUsersChart = new Highcharts.StockChart({
+new Highcharts.StockChart({
   chart: {
-    renderTo: 'active_users',
+    renderTo: 'UserStartRateContainerId',
     zoomType: 'x'
   },
   credits: { enabled: false },
@@ -514,7 +581,10 @@ var allUsersChart = new Highcharts.StockChart({
     itemStyle: { fontWeight: "normal" },
     symbolRadius: 0
   },
-  title: { text: 'A title to let highcharts reserve the place for the title set later' },
+  title: {
+    text: '<span class="chart_title">Number of users started per second</span>',
+    useHTML: true
+  },
   navigator: {
     maskInside: false
   },
@@ -570,7 +640,7 @@ var allUsersChart = new Highcharts.StockChart({
     maxZoom: 10000 // three days
   },
   yAxis: {
-    title: { text: 'Number of Active Users' },
+    title: { text: 'Number of users started' },
     opposite: false,
     min: 0
   },
@@ -579,25 +649,123 @@ var allUsersChart = new Highcharts.StockChart({
 color: '#5E7BE2',
 name: 'crud-benchmark',
 data: [
-  [1780314475000,129],[1780314476000,169],[1780314477000,213],[1780314478000,242],[1780314479000,273],[1780314480000,303],[1780314481000,333],[1780314482000,363],[1780314483000,387],[1780314484000,422],[1780314485000,453],[1780314486000,483],[1780314487000,497],[1780314488000,438],[1780314489000,370],[1780314490000,334],[1780314491000,306],[1780314492000,240],[1780314493000,158],[1780314494000,108],[1780314495000,90],[1780314496000,90],[1780314497000,91],[1780314498000,88],[1780314499000,98],[1780314500000,99],[1780314501000,98],[1780314502000,91],[1780314503000,88],[1780314504000,91],[1780314505000,90],[1780314506000,90],[1780314507000,91],[1780314508000,88],[1780314509000,90],[1780314510000,90],[1780314511000,88],[1780314512000,88],[1780314513000,89],[1780314514000,94],[1780314515000,64],[1780314516000,31]
+  [1792413590000, 155],[1792413591000, 31],[1792413592000, 31],[1792413593000, 31],[1792413594000, 31],[1792413595000, 31],[1792413596000, 31],[1792413597000, 31],[1792413598000, 31],[1792413599000, 31],[1792413600000, 31],[1792413601000, 31],[1792413602000, 31],[1792413603000, 31],[1792413604000, 31],[1792413605000, 31],[1792413606000, 31],[1792413607000, 31],[1792413608000, 31],[1792413609000, 31],[1792413610000, 31],[1792413611000, 31],[1792413612000, 31],[1792413613000, 31],[1792413614000, 31],[1792413615000, 31],[1792413616000, 31],[1792413617000, 31],[1792413618000, 31],[1792413619000, 31],[1792413620000, 31],[1792413621000, 31],[1792413622000, 31],[1792413623000, 31],[1792413624000, 31],[1792413625000, 31],[1792413626000, 31],[1792413627000, 31],[1792413628000, 31],[1792413629000, 30],[1792413630000, 0],[1792413631000, 0],[1792413632000, 0]
 ],
-tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }},
-
-    allUsersData
+tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
+},
+    {
+color: '#FFA900',
+name: 'All users',
+data: [
+  [1792413590000, 155],[1792413591000, 31],[1792413592000, 31],[1792413593000, 31],[1792413594000, 31],[1792413595000, 31],[1792413596000, 31],[1792413597000, 31],[1792413598000, 31],[1792413599000, 31],[1792413600000, 31],[1792413601000, 31],[1792413602000, 31],[1792413603000, 31],[1792413604000, 31],[1792413605000, 31],[1792413606000, 31],[1792413607000, 31],[1792413608000, 31],[1792413609000, 31],[1792413610000, 31],[1792413611000, 31],[1792413612000, 31],[1792413613000, 31],[1792413614000, 31],[1792413615000, 31],[1792413616000, 31],[1792413617000, 31],[1792413618000, 31],[1792413619000, 31],[1792413620000, 31],[1792413621000, 31],[1792413622000, 31],[1792413623000, 31],[1792413624000, 31],[1792413625000, 31],[1792413626000, 31],[1792413627000, 31],[1792413628000, 31],[1792413629000, 30],[1792413630000, 0],[1792413631000, 0],[1792413632000, 0]
+],
+tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
+}
   ]
 });
 
-
-allUsersChart.setTitle({
-  text: '<span class="chart_title">Active Users along the Simulation</span>',
-  useHTML: true
+new Highcharts.StockChart({
+  chart: {
+    renderTo: 'MaxConcurrentUsersContainerId',
+    zoomType: 'x'
+  },
+  credits: { enabled: false },
+  legend: {
+    enabled: true,
+    floating: true,
+    align: 'right',
+    verticalAlign: 'top',
+    layout: 'vertical',
+    borderWidth: 0,
+    itemStyle: { fontWeight: "normal" },
+    symbolRadius: 0
+  },
+  title: {
+    text: '<span class="chart_title">Number of concurrent users</span>',
+    useHTML: true
+  },
+  navigator: {
+    maskInside: false
+  },
+  rangeSelector: {
+    buttonSpacing: 0,
+    buttonTheme: {
+      fill: '#CFC9C6',
+      padding: 1,
+      stroke: '#000000',
+      'stroke-width': 0.25,
+      style: {
+        color: '#000000',
+        fontWeight: 'bold',
+      },
+      states: {
+        stroke: '#000000',
+        'stroke-width': 0.25,
+        hover: {
+          fill: '#92918C',
+          style: { color: 'black' }
+        },
+        select: {
+          fill: '#FFA900',
+          style: { color: 'white' }
+        }
+      }
+    },
+    buttons : [
+      {
+        type : 'minute',
+        count : 1,
+        text : '1m'
+      }, {
+        type : 'minute',
+        count : 10,
+        text : '10m'
+      }, {
+        type : 'hour',
+        count : 1,
+        text : '1h'
+      }, {
+        type : 'all',
+        count : 1,
+        text : 'All'
+      }
+    ],
+    selected : 3,
+    inputEnabled : false
+  },
+  xAxis: {
+    type: 'datetime',
+    ordinal: false,
+    maxZoom: 10000 // three days
+  },
+  yAxis: {
+    title: { text: 'Number of concurrent users' },
+    opposite: false,
+    min: 0
+  },
+  series: [
+    {
+color: '#5E7BE2',
+name: 'crud-benchmark',
+data: [
+  [1792413590000, 151],[1792413591000, 181],[1792413592000, 198],[1792413593000, 79],[1792413594000, 70],[1792413595000, 63],[1792413596000, 64],[1792413597000, 67],[1792413598000, 67],[1792413599000, 63],[1792413600000, 62],[1792413601000, 62],[1792413602000, 62],[1792413603000, 63],[1792413604000, 64],[1792413605000, 63],[1792413606000, 62],[1792413607000, 62],[1792413608000, 62],[1792413609000, 61],[1792413610000, 62],[1792413611000, 62],[1792413612000, 61],[1792413613000, 62],[1792413614000, 62],[1792413615000, 61],[1792413616000, 61],[1792413617000, 62],[1792413618000, 61],[1792413619000, 63],[1792413620000, 62],[1792413621000, 63],[1792413622000, 62],[1792413623000, 62],[1792413624000, 63],[1792413625000, 64],[1792413626000, 65],[1792413627000, 62],[1792413628000, 62],[1792413629000, 62],[1792413630000, 58],[1792413631000, 27],[1792413632000, 27]
+],
+tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
+},
+    {
+color: '#FFA900',
+name: 'All users',
+data: [
+  [1792413590000, 151],[1792413591000, 181],[1792413592000, 198],[1792413593000, 79],[1792413594000, 70],[1792413595000, 63],[1792413596000, 64],[1792413597000, 67],[1792413598000, 67],[1792413599000, 63],[1792413600000, 62],[1792413601000, 62],[1792413602000, 62],[1792413603000, 63],[1792413604000, 64],[1792413605000, 63],[1792413606000, 62],[1792413607000, 62],[1792413608000, 62],[1792413609000, 61],[1792413610000, 62],[1792413611000, 62],[1792413612000, 61],[1792413613000, 62],[1792413614000, 62],[1792413615000, 61],[1792413616000, 61],[1792413617000, 62],[1792413618000, 61],[1792413619000, 63],[1792413620000, 62],[1792413621000, 63],[1792413622000, 62],[1792413623000, 62],[1792413624000, 63],[1792413625000, 64],[1792413626000, 65],[1792413627000, 62],[1792413628000, 62],[1792413629000, 62],[1792413630000, 58],[1792413631000, 27],[1792413632000, 27]
+],
+tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
+}
+  ]
 });
 
-allUsersData.yAxis = 1;
-
-var responsetimeDistributionChart = new Highcharts.Chart({
+new Highcharts.Chart({
   chart: {
-    renderTo: 'responsetimeDistributionContainer',
+    renderTo: 'ResponseTimeDistributionContainerId',
     type: 'column',
     marginBottom: 60
   },
@@ -610,12 +778,15 @@ var responsetimeDistributionChart = new Highcharts.Chart({
     itemStyle: { fontWeight: "normal" },
     symbolRadius: 0
   },
-  title: { text: 'A title to let highcharts reserve the place for the title set later' },
+  title: {
+    text: '<span class="chart_title">Response Time Distribution</span>',
+    useHTML: true
+  },
   navigator: {
     maskInside: false
   },
   xAxis: {
-    categories: ['26', '53', '81', '108', '135', '163', '190', '218', '245', '273', '300', '327', '355', '382', '410', '437', '465', '492', '519', '547', '574', '602', '629', '657', '684', '711', '739', '766', '794', '821', '849', '876', '903', '931', '958', '986', '1013', '1041', '1068', '1095', '1123', '1150', '1178', '1205', '1233', '1260', '1287', '1315', '1342', '1370', '1397', '1425', '1452', '1480', '1507', '1534', '1562', '1589', '1617', '1644', '1672', '1699', '1726', '1754', '1781', '1809', '1836', '1864', '1891', '1918', '1946', '1973', '2001', '2028', '2056', '2083', '2110', '2138', '2165', '2193', '2220', '2248', '2275', '2302', '2330', '2357', '2385', '2412', '2440', '2467', '2494', '2522', '2549', '2577', '2604', '2632', '2659', '2686', '2714', '2741'],
+    categories: ['13', '14', '16', '18', '19', '21', '23', '24', '26', '28', '29', '31', '33', '34', '36', '38', '39', '41', '43', '44', '46', '48', '49', '51', '53', '54', '56', '58', '59', '61', '63', '64', '66', '68', '69', '71', '73', '74', '76', '78', '79', '81', '83', '84', '86', '88', '89', '91', '93', '94', '96', '97', '99', '101', '102', '104', '106', '107', '109', '111', '112', '114', '116', '117', '119', '121', '122', '124', '126', '127', '129', '131', '132', '134', '136', '137', '139', '141', '142', '144', '146', '147', '149', '151', '152', '154', '156', '157', '159', '161', '162', '164', '166', '167', '169', '171', '172', '174', '176', '177'],
     tickInterval: 20
   },
   yAxis: {
@@ -643,7 +814,7 @@ type: 'column',
 color: '#68b65c',
 name: 'OK',
 data: [
-  47.75,9.69,2.53,2.87,4.61,4.1,2.88,3.4,4.03,2.84,2.17,2.28,1.66,1.3,1.07,0.8,0.76,0.64,0.44,0.5,0.39,0.37,0.35,0.3,0.25,0.19,0.16,0.15,0.14,0.12,0.13,0.08,0.07,0.07,0.05,0.03,0.03,0.04,0.03,0.05,0.04,0.03,0.01,0.01,0.02,0.02,0.04,0.02,0.02,0.02,0.01,0.01,0.01,0.02,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+  2.11,4.48,2.32,4.71,4.9,4.22,8.84,5.16,2.44,16.43,5.51,2.46,4.91,5.23,2.65,3.7,1.44,0.85,1.81,1.74,0.91,1.91,1.85,0.86,1.51,1.18,0.46,0.76,0.43,0.17,0.34,0.36,0.16,0.28,0.23,0.1,0.18,0.16,0.08,0.14,0.14,0.05,0.09,0.11,0.02,0.05,0.1,0.02,0.04,0.04,0.05,0.04,0.02,0.07,0.05,0.03,0.03,0.02,0.01,0.01,0.02,0.01,0.02,0.01,0.0,0.02,0.02,0.01,0.02,0.03,0.01,0.03,0.02,0.0,0.03,0.01,0.01,0.03,0.02,0.01,0.02,0.04,0.04,0.02,0.02,0.01,0.01,0.0,0.0,0.01,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0
 ],
 tooltip: { yDecimals: 0, ySuffix: 'ms' }
 },
@@ -659,16 +830,9 @@ tooltip: { yDecimals: 0, ySuffix: 'ms' }
   ]
 });
 
-responsetimeDistributionChart.setTitle({
-  text: '<span class="chart_title">Response Time Distribution</span>',
-  useHTML: true
-});
-
-var responsetimepercentilesovertimeokPercentiles = unpack([[1780314475,null],[1780314476,[23,785,1193,1363,1392,1438,1479,1596,1673,1761]],[1780314477,[25,165,242,281,298,322,378,1046,1467,1666]],[1780314478,[35,234,320,422,445,488,530,599,697,881]],[1780314479,[47,183,235,305,324,364,409,483,1045,1547]],[1780314480,[46,231,279,366,390,464,513,626,947,1651]],[1780314481,[124,265,325,400,423,443,477,554,736,2755]],[1780314482,[27,362,430,541,563,606,658,846,2208,2369]],[1780314483,[117,517,671,794,822,853,893,954,1115,1356]],[1780314484,[94,373,477,597,628,645,674,848,1279,1471]],[1780314485,[92,257,313,374,394,416,451,520,1082,1307]],[1780314486,[27,233,298,378,405,432,493,569,743,946]],[1780314487,[59,220,252,312,332,362,461,622,906,1034]],[1780314488,[37,185,238,281,301,322,347,430,815,965]],[1780314489,[21,143,174,222,231,243,255,271,333,353]],[1780314490,[21,114,144,171,179,192,219,250,350,442]],[1780314491,[13,91,127,151,157,164,178,209,252,338]],[1780314492,[14,55,79,115,127,134,145,161,210,254]],[1780314493,[12,25,34,48,51,54,59,66,80,132]],[1780314494,[12,21,26,32,34,36,41,47,51,55]],[1780314495,[12,21,27,33,35,37,41,48,54,61]],[1780314496,[13,22,27,33,35,38,44,49,53,59]],[1780314497,[13,22,28,34,36,38,44,49,57,61]],[1780314498,[13,22,28,35,36,38,44,50,55,61]],[1780314499,[13,26,35,55,74,99,109,158,220,276]],[1780314500,[13,21,28,34,36,40,45,49,58,85]],[1780314501,[12,21,26,32,34,35,40,45,51,55]],[1780314502,[12,20,26,31,33,35,41,46,51,55]],[1780314503,[12,21,27,33,35,37,44,49,55,58]],[1780314504,[13,22,28,33,36,37,43,48,55,60]],[1780314505,[13,22,28,34,36,38,44,50,56,60]],[1780314506,[13,22,28,34,35,38,44,49,55,60]],[1780314507,[13,21,28,34,37,38,42,49,58,61]],[1780314508,[13,22,28,35,35,38,44,50,55,60]],[1780314509,[12,22,28,33,35,37,44,49,56,61]],[1780314510,[12,20,26,30,33,35,40,45,49,52]],[1780314511,[12,20,26,31,33,35,41,47,52,54]],[1780314512,[13,21,27,33,35,36,42,48,54,59]],[1780314513,[13,21,27,33,35,37,44,50,56,58]],[1780314514,[13,23,28,39,47,52,73,166,213,248]],[1780314515,[13,22,28,34,35,37,42,47,53,58]],[1780314516,[13,22,27,34,35,38,46,50,55,57]]]);
-
-var responsetimepercentilesovertimeokPercentilesChart = new Highcharts.StockChart({
+new Highcharts.StockChart({
   chart: {
-    renderTo: 'responsetimepercentilesovertimeokPercentilesContainer',
+    renderTo: 'ResponseTimeContainerId',
     zoomType: 'x',
     marginBottom: 60
   },
@@ -682,7 +846,10 @@ var responsetimepercentilesovertimeokPercentilesChart = new Highcharts.StockChar
     itemStyle: { fontWeight: "normal" },
     symbolRadius: 0
   },
-  title: { text: 'A title to let highcharts reserve the place for the title set later' },
+  title: {
+    text: '<span class="chart_title chart_title_">Response Time Percentiles over Time (OK)</span>',
+    useHTML: true
+  },
   navigator: {
     maskInside: false,
     baseSeries: 9
@@ -744,13 +911,6 @@ var responsetimepercentilesovertimeokPercentilesChart = new Highcharts.StockChar
       min: 0,
       title: { text: 'Response Time (ms)' },
       opposite: false
-    }, {
-      min: 0,
-      title: {
-        text: 'Active Users',
-        style: { color: '#FFA900' }
-      },
-      opposite: true
     }
   ],
   plotOptions: {
@@ -761,11 +921,10 @@ var responsetimepercentilesovertimeokPercentilesChart = new Highcharts.StockChar
   },
   series: [
   
-    
          {
 pointInterval: 1000,
 name: 'min',
-data: responsetimepercentilesovertimeokPercentiles[0],
+data: [[1792413590000, 17], [1792413591000, 13], [1792413592000, 13], [1792413593000, 13], [1792413594000, 13], [1792413595000, 12], [1792413596000, 13], [1792413597000, 13], [1792413598000, 12], [1792413599000, 13], [1792413600000, 12], [1792413601000, 13], [1792413602000, 13], [1792413603000, 13], [1792413604000, 12], [1792413605000, 13], [1792413606000, 13], [1792413607000, 12], [1792413608000, 13], [1792413609000, 12], [1792413610000, 12], [1792413611000, 12], [1792413612000, 12], [1792413613000, 12], [1792413614000, 12], [1792413615000, 12], [1792413616000, 12], [1792413617000, 12], [1792413618000, 12], [1792413619000, 12], [1792413620000, 13], [1792413621000, 12], [1792413622000, 12], [1792413623000, 13], [1792413624000, 13], [1792413625000, 13], [1792413626000, 13], [1792413627000, 12], [1792413628000, 13], [1792413629000, 13], [1792413630000, 13], [1792413631000, 12], [1792413632000, 14]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -774,7 +933,7 @@ zIndex: 10
          {
 pointInterval: 1000,
 name: '25%',
-data: responsetimepercentilesovertimeokPercentiles[1],
+data: [[1792413590000, 46], [1792413591000, 29], [1792413592000, 35], [1792413593000, 23], [1792413594000, 21], [1792413595000, 21], [1792413596000, 21], [1792413597000, 27], [1792413598000, 21], [1792413599000, 21], [1792413600000, 21], [1792413601000, 21], [1792413602000, 21], [1792413603000, 21], [1792413604000, 21], [1792413605000, 21], [1792413606000, 21], [1792413607000, 20], [1792413608000, 21], [1792413609000, 21], [1792413610000, 21], [1792413611000, 21], [1792413612000, 21], [1792413613000, 20], [1792413614000, 21], [1792413615000, 21], [1792413616000, 21], [1792413617000, 20], [1792413618000, 21], [1792413619000, 21], [1792413620000, 21], [1792413621000, 22], [1792413622000, 21], [1792413623000, 22], [1792413624000, 21], [1792413625000, 22], [1792413626000, 21], [1792413627000, 21], [1792413628000, 21], [1792413629000, 21], [1792413630000, 21], [1792413631000, 21], [1792413632000, 24]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -783,7 +942,7 @@ zIndex: 9
          {
 pointInterval: 1000,
 name: '50%',
-data: responsetimepercentilesovertimeokPercentiles[2],
+data: [[1792413590000, 67], [1792413591000, 40], [1792413592000, 53], [1792413593000, 29], [1792413594000, 28], [1792413595000, 27], [1792413596000, 27], [1792413597000, 36], [1792413598000, 27], [1792413599000, 27], [1792413600000, 27], [1792413601000, 27], [1792413602000, 27], [1792413603000, 27], [1792413604000, 27], [1792413605000, 27], [1792413606000, 27], [1792413607000, 27], [1792413608000, 27], [1792413609000, 26], [1792413610000, 27], [1792413611000, 27], [1792413612000, 27], [1792413613000, 27], [1792413614000, 27], [1792413615000, 27], [1792413616000, 27], [1792413617000, 27], [1792413618000, 27], [1792413619000, 27], [1792413620000, 27], [1792413621000, 28], [1792413622000, 27], [1792413623000, 28], [1792413624000, 27], [1792413625000, 28], [1792413626000, 27], [1792413627000, 27], [1792413628000, 27], [1792413629000, 27], [1792413630000, 27], [1792413631000, 27], [1792413632000, 31]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -792,7 +951,7 @@ zIndex: 8
          {
 pointInterval: 1000,
 name: '75%',
-data: responsetimepercentilesovertimeokPercentiles[3],
+data: [[1792413590000, 128], [1792413591000, 55], [1792413592000, 68], [1792413593000, 38], [1792413594000, 33], [1792413595000, 33], [1792413596000, 33], [1792413597000, 50], [1792413598000, 32], [1792413599000, 33], [1792413600000, 33], [1792413601000, 32], [1792413602000, 33], [1792413603000, 34], [1792413604000, 33], [1792413605000, 33], [1792413606000, 32], [1792413607000, 32], [1792413608000, 33], [1792413609000, 33], [1792413610000, 33], [1792413611000, 33], [1792413612000, 33], [1792413613000, 32], [1792413614000, 32], [1792413615000, 33], [1792413616000, 33], [1792413617000, 33], [1792413618000, 33], [1792413619000, 33], [1792413620000, 32], [1792413621000, 33], [1792413622000, 33], [1792413623000, 34], [1792413624000, 32], [1792413625000, 34], [1792413626000, 33], [1792413627000, 33], [1792413628000, 33], [1792413629000, 33], [1792413630000, 33], [1792413631000, 34], [1792413632000, 37]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -801,7 +960,7 @@ zIndex: 7
          {
 pointInterval: 1000,
 name: '80%',
-data: responsetimepercentilesovertimeokPercentiles[4],
+data: [[1792413590000, 138], [1792413591000, 59], [1792413592000, 72], [1792413593000, 43], [1792413594000, 35], [1792413595000, 35], [1792413596000, 35], [1792413597000, 54], [1792413598000, 35], [1792413599000, 35], [1792413600000, 35], [1792413601000, 34], [1792413602000, 35], [1792413603000, 35], [1792413604000, 35], [1792413605000, 35], [1792413606000, 34], [1792413607000, 35], [1792413608000, 35], [1792413609000, 34], [1792413610000, 34], [1792413611000, 35], [1792413612000, 34], [1792413613000, 34], [1792413614000, 34], [1792413615000, 34], [1792413616000, 35], [1792413617000, 34], [1792413618000, 35], [1792413619000, 35], [1792413620000, 34], [1792413621000, 35], [1792413622000, 34], [1792413623000, 35], [1792413624000, 34], [1792413625000, 36], [1792413626000, 35], [1792413627000, 35], [1792413628000, 35], [1792413629000, 35], [1792413630000, 35], [1792413631000, 36], [1792413632000, 41]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -810,7 +969,7 @@ zIndex: 6
          {
 pointInterval: 1000,
 name: '85%',
-data: responsetimepercentilesovertimeokPercentiles[5],
+data: [[1792413590000, 145], [1792413591000, 64], [1792413592000, 78], [1792413593000, 47], [1792413594000, 37], [1792413595000, 37], [1792413596000, 37], [1792413597000, 61], [1792413598000, 36], [1792413599000, 37], [1792413600000, 37], [1792413601000, 37], [1792413602000, 37], [1792413603000, 37], [1792413604000, 37], [1792413605000, 37], [1792413606000, 36], [1792413607000, 36], [1792413608000, 37], [1792413609000, 36], [1792413610000, 36], [1792413611000, 36], [1792413612000, 36], [1792413613000, 36], [1792413614000, 36], [1792413615000, 36], [1792413616000, 36], [1792413617000, 36], [1792413618000, 36], [1792413619000, 36], [1792413620000, 36], [1792413621000, 37], [1792413622000, 37], [1792413623000, 37], [1792413624000, 36], [1792413625000, 38], [1792413626000, 37], [1792413627000, 37], [1792413628000, 36], [1792413629000, 37], [1792413630000, 37], [1792413631000, 38], [1792413632000, 45]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -819,7 +978,7 @@ zIndex: 5
          {
 pointInterval: 1000,
 name: '90%',
-data: responsetimepercentilesovertimeokPercentiles[6],
+data: [[1792413590000, 149], [1792413591000, 70], [1792413592000, 88], [1792413593000, 51], [1792413594000, 42], [1792413595000, 43], [1792413596000, 43], [1792413597000, 73], [1792413598000, 41], [1792413599000, 43], [1792413600000, 43], [1792413601000, 42], [1792413602000, 42], [1792413603000, 41], [1792413604000, 43], [1792413605000, 43], [1792413606000, 41], [1792413607000, 43], [1792413608000, 42], [1792413609000, 42], [1792413610000, 42], [1792413611000, 42], [1792413612000, 42], [1792413613000, 41], [1792413614000, 42], [1792413615000, 42], [1792413616000, 43], [1792413617000, 43], [1792413618000, 42], [1792413619000, 41], [1792413620000, 43], [1792413621000, 44], [1792413622000, 43], [1792413623000, 43], [1792413624000, 41], [1792413625000, 44], [1792413626000, 44], [1792413627000, 42], [1792413628000, 42], [1792413629000, 44], [1792413630000, 42], [1792413631000, 44], [1792413632000, 47]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -828,7 +987,7 @@ zIndex: 4
          {
 pointInterval: 1000,
 name: '95%',
-data: responsetimepercentilesovertimeokPercentiles[7],
+data: [[1792413590000, 156], [1792413591000, 83], [1792413592000, 111], [1792413593000, 57], [1792413594000, 49], [1792413595000, 50], [1792413596000, 50], [1792413597000, 92], [1792413598000, 48], [1792413599000, 48], [1792413600000, 48], [1792413601000, 50], [1792413602000, 49], [1792413603000, 48], [1792413604000, 49], [1792413605000, 48], [1792413606000, 48], [1792413607000, 48], [1792413608000, 48], [1792413609000, 48], [1792413610000, 47], [1792413611000, 47], [1792413612000, 49], [1792413613000, 48], [1792413614000, 50], [1792413615000, 49], [1792413616000, 50], [1792413617000, 48], [1792413618000, 48], [1792413619000, 47], [1792413620000, 49], [1792413621000, 49], [1792413622000, 48], [1792413623000, 50], [1792413624000, 47], [1792413625000, 50], [1792413626000, 48], [1792413627000, 48], [1792413628000, 49], [1792413629000, 49], [1792413630000, 49], [1792413631000, 49], [1792413632000, 50]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -837,7 +996,7 @@ zIndex: 3
          {
 pointInterval: 1000,
 name: '99%',
-data: responsetimepercentilesovertimeokPercentiles[8],
+data: [[1792413590000, 171], [1792413591000, 126], [1792413592000, 148], [1792413593000, 79], [1792413594000, 57], [1792413595000, 56], [1792413596000, 57], [1792413597000, 115], [1792413598000, 54], [1792413599000, 56], [1792413600000, 57], [1792413601000, 55], [1792413602000, 54], [1792413603000, 55], [1792413604000, 54], [1792413605000, 54], [1792413606000, 54], [1792413607000, 54], [1792413608000, 55], [1792413609000, 55], [1792413610000, 55], [1792413611000, 54], [1792413612000, 55], [1792413613000, 55], [1792413614000, 56], [1792413615000, 55], [1792413616000, 55], [1792413617000, 55], [1792413618000, 56], [1792413619000, 55], [1792413620000, 56], [1792413621000, 57], [1792413622000, 55], [1792413623000, 56], [1792413624000, 53], [1792413625000, 56], [1792413626000, 56], [1792413627000, 55], [1792413628000, 54], [1792413629000, 55], [1792413630000, 55], [1792413631000, 55], [1792413632000, 57]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
@@ -846,26 +1005,18 @@ zIndex: 2
          {
 pointInterval: 1000,
 name: 'max',
-data: responsetimepercentilesovertimeokPercentiles[9],
+data: [[1792413590000, 178], [1792413591000, 156], [1792413592000, 172], [1792413593000, 105], [1792413594000, 60], [1792413595000, 59], [1792413596000, 60], [1792413597000, 124], [1792413598000, 59], [1792413599000, 59], [1792413600000, 60], [1792413601000, 60], [1792413602000, 60], [1792413603000, 59], [1792413604000, 59], [1792413605000, 59], [1792413606000, 59], [1792413607000, 57], [1792413608000, 58], [1792413609000, 58], [1792413610000, 59], [1792413611000, 58], [1792413612000, 58], [1792413613000, 59], [1792413614000, 59], [1792413615000, 58], [1792413616000, 57], [1792413617000, 59], [1792413618000, 59], [1792413619000, 58], [1792413620000, 58], [1792413621000, 64], [1792413622000, 60], [1792413623000, 60], [1792413624000, 59], [1792413625000, 64], [1792413626000, 59], [1792413627000, 59], [1792413628000, 58], [1792413629000, 57], [1792413630000, 59], [1792413631000, 58], [1792413632000, 57]],
 tooltip: { yDecimals: 0, ySuffix: 'ms' },
 type : 'area',
 yAxis: 0,
 zIndex: 1
-},
-  allUsersData
+}
   ]
 });
 
-responsetimepercentilesovertimeokPercentilesChart.setTitle({
-  text: '<span class="chart_title chart_title_">Response Time Percentiles over Time (OK)</span>',
-  useHTML: true
-});
-
-var requests = unpack([[1780314475,[0,0,0]],[1780314476,[154,154,0]],[1780314477,[330,330,0]],[1780314478,[569,569,0]],[1780314479,[799,799,0]],[1780314480,[814,814,0]],[1780314481,[763,763,0]],[1780314482,[743,743,0]],[1780314483,[598,598,0]],[1780314484,[572,572,0]],[1780314485,[1019,1019,0]],[1780314486,[1201,1201,0]],[1780314487,[1385,1385,0]],[1780314488,[1247,1247,0]],[1780314489,[1448,1448,0]],[1780314490,[1571,1571,0]],[1780314491,[1581,1581,0]],[1780314492,[1502,1502,0]],[1780314493,[1575,1575,0]],[1780314494,[1117,1117,0]],[1780314495,[854,854,0]],[1780314496,[828,828,0]],[1780314497,[840,840,0]],[1780314498,[835,835,0]],[1780314499,[684,684,0]],[1780314500,[899,899,0]],[1780314501,[951,951,0]],[1780314502,[849,849,0]],[1780314503,[832,832,0]],[1780314504,[832,832,0]],[1780314505,[836,836,0]],[1780314506,[836,836,0]],[1780314507,[848,848,0]],[1780314508,[838,838,0]],[1780314509,[844,844,0]],[1780314510,[841,841,0]],[1780314511,[869,869,0]],[1780314512,[815,815,0]],[1780314513,[832,832,0]],[1780314514,[715,715,0]],[1780314515,[854,854,0]],[1780314516,[440,440,0]]]);
-
-var requestsChart = new Highcharts.StockChart({
+new Highcharts.StockChart({
   chart: {
-    renderTo: 'requests',
+    renderTo: 'RequestsContainerId',
     zoomType: 'x',
     marginBottom: 60
   },
@@ -878,7 +1029,10 @@ var requestsChart = new Highcharts.StockChart({
     itemStyle: { fontWeight: "normal" },
     symbolRadius: 0
   },
-  title: { text: 'A title to let highcharts reserve the place for the title set later' },
+  title: {
+    text: '<span class="chart_title">Number of requests per second</span>',
+    useHTML: true
+  },
   navigator: {
     maskInside: false
   },
@@ -947,36 +1101,22 @@ var requestsChart = new Highcharts.StockChart({
       title: { text: 'Number of requests' },
       opposite: false,
       reversedStacks: false
-    }, {
-      min: 0,
-      title: {
-        text: 'Active Users',
-        style: { color: '#FFA900' }
-      },
-      opposite: true
     }
   ],
   series: [
     {
 color: '#5E7BE2',
 name: 'All',
-data: requests[0],
+data: [[1792413590000, 461], [1792413591000, 1723], [1792413592000, 1912], [1792413593000, 1284], [1792413594000, 964], [1792413595000, 848], [1792413596000, 836], [1792413597000, 732], [1792413598000, 916], [1792413599000, 878], [1792413600000, 841], [1792413601000, 841], [1792413602000, 839], [1792413603000, 830], [1792413604000, 823], [1792413605000, 862], [1792413606000, 849], [1792413607000, 836], [1792413608000, 846], [1792413609000, 842], [1792413610000, 842], [1792413611000, 829], [1792413612000, 836], [1792413613000, 848], [1792413614000, 843], [1792413615000, 843], [1792413616000, 839], [1792413617000, 832], [1792413618000, 840], [1792413619000, 841], [1792413620000, 847], [1792413621000, 827], [1792413622000, 844], [1792413623000, 845], [1792413624000, 837], [1792413625000, 821], [1792413626000, 849], [1792413627000, 852], [1792413628000, 833], [1792413629000, 854], [1792413630000, 764], [1792413631000, 384], [1792413632000, 47]],
 tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
-,type: 'area'},
-    allUsersData
+,type: 'area'
+}
   ]
 });
 
-requestsChart.setTitle({
-  text: '<span class="chart_title">Number of requests per second</span>',
-  useHTML: true
-});
-
-var responses = unpack([[1780314475,[0,0,0]],[1780314476,[24,24,0]],[1780314477,[290,290,0]],[1780314478,[532,532,0]],[1780314479,[790,790,0]],[1780314480,[795,795,0]],[1780314481,[725,725,0]],[1780314482,[736,736,0]],[1780314483,[525,525,0]],[1780314484,[518,518,0]],[1780314485,[1038,1038,0]],[1780314486,[1225,1225,0]],[1780314487,[1341,1341,0]],[1780314488,[1389,1389,0]],[1780314489,[1501,1501,0]],[1780314490,[1574,1574,0]],[1780314491,[1632,1632,0]],[1780314492,[1571,1571,0]],[1780314493,[1622,1622,0]],[1780314494,[1135,1135,0]],[1780314495,[859,859,0]],[1780314496,[820,820,0]],[1780314497,[841,841,0]],[1780314498,[836,836,0]],[1780314499,[661,661,0]],[1780314500,[925,925,0]],[1780314501,[947,947,0]],[1780314502,[856,856,0]],[1780314503,[824,824,0]],[1780314504,[830,830,0]],[1780314505,[839,839,0]],[1780314506,[843,843,0]],[1780314507,[843,843,0]],[1780314508,[838,838,0]],[1780314509,[842,842,0]],[1780314510,[844,844,0]],[1780314511,[865,865,0]],[1780314512,[820,820,0]],[1780314513,[828,828,0]],[1780314514,[719,719,0]],[1780314515,[858,858,0]],[1780314516,[459,459,0]]]);
-
-var requestsChart = new Highcharts.StockChart({
+new Highcharts.StockChart({
   chart: {
-    renderTo: 'responses',
+    renderTo: 'ResponsesContainerId',
     zoomType: 'x',
     marginBottom: 60
   },
@@ -989,7 +1129,10 @@ var requestsChart = new Highcharts.StockChart({
     itemStyle: { fontWeight: "normal" },
     symbolRadius: 0
   },
-  title: { text: 'A title to let highcharts reserve the place for the title set later' },
+  title: {
+    text: '<span class="chart_title">Number of responses per second</span>',
+    useHTML: true
+  },
   navigator: {
     maskInside: false
   },
@@ -1058,56 +1201,44 @@ var requestsChart = new Highcharts.StockChart({
       title: { text: 'Number of responses' },
       opposite: false,
       reversedStacks: false
-    }, {
-      min: 0,
-      title: {
-        text: 'Active Users',
-        style: { color: '#FFA900' }
-      },
-      opposite: true
     }
   ],
   series: [
     {
 color: '#5E7BE2',
 name: 'All',
-data: responses[0],
+data: [[1792413590000, 355], [1792413591000, 1702], [1792413592000, 1879], [1792413593000, 1419], [1792413594000, 963], [1792413595000, 855], [1792413596000, 835], [1792413597000, 726], [1792413598000, 915], [1792413599000, 884], [1792413600000, 843], [1792413601000, 835], [1792413602000, 844], [1792413603000, 825], [1792413604000, 829], [1792413605000, 860], [1792413606000, 846], [1792413607000, 832], [1792413608000, 853], [1792413609000, 836], [1792413610000, 850], [1792413611000, 827], [1792413612000, 832], [1792413613000, 850], [1792413614000, 841], [1792413615000, 847], [1792413616000, 837], [1792413617000, 831], [1792413618000, 842], [1792413619000, 840], [1792413620000, 853], [1792413621000, 819], [1792413622000, 848], [1792413623000, 836], [1792413624000, 840], [1792413625000, 827], [1792413626000, 847], [1792413627000, 848], [1792413628000, 837], [1792413629000, 850], [1792413630000, 771], [1792413631000, 402], [1792413632000, 49]],
 tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
+
 },
 {
 color: '#68b65c',
 name: 'OK',
-data: responses[1],
+data: [[1792413590000, 355], [1792413591000, 1702], [1792413592000, 1879], [1792413593000, 1419], [1792413594000, 963], [1792413595000, 855], [1792413596000, 835], [1792413597000, 726], [1792413598000, 915], [1792413599000, 884], [1792413600000, 843], [1792413601000, 835], [1792413602000, 844], [1792413603000, 825], [1792413604000, 829], [1792413605000, 860], [1792413606000, 846], [1792413607000, 832], [1792413608000, 853], [1792413609000, 836], [1792413610000, 850], [1792413611000, 827], [1792413612000, 832], [1792413613000, 850], [1792413614000, 841], [1792413615000, 847], [1792413616000, 837], [1792413617000, 831], [1792413618000, 842], [1792413619000, 840], [1792413620000, 853], [1792413621000, 819], [1792413622000, 848], [1792413623000, 836], [1792413624000, 840], [1792413625000, 827], [1792413626000, 847], [1792413627000, 848], [1792413628000, 837], [1792413629000, 850], [1792413630000, 771], [1792413631000, 402], [1792413632000, 49]],
 tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
-,type: 'area'},
+,type: 'area'
+},
 {
 color: '#f15b4f',
 name: 'KO',
-data: responses[2],
+data: [[1792413590000, 0], [1792413591000, 0], [1792413592000, 0], [1792413593000, 0], [1792413594000, 0], [1792413595000, 0], [1792413596000, 0], [1792413597000, 0], [1792413598000, 0], [1792413599000, 0], [1792413600000, 0], [1792413601000, 0], [1792413602000, 0], [1792413603000, 0], [1792413604000, 0], [1792413605000, 0], [1792413606000, 0], [1792413607000, 0], [1792413608000, 0], [1792413609000, 0], [1792413610000, 0], [1792413611000, 0], [1792413612000, 0], [1792413613000, 0], [1792413614000, 0], [1792413615000, 0], [1792413616000, 0], [1792413617000, 0], [1792413618000, 0], [1792413619000, 0], [1792413620000, 0], [1792413621000, 0], [1792413622000, 0], [1792413623000, 0], [1792413624000, 0], [1792413625000, 0], [1792413626000, 0], [1792413627000, 0], [1792413628000, 0], [1792413629000, 0], [1792413630000, 0], [1792413631000, 0], [1792413632000, 0]],
 tooltip: { yDecimals: 0, ySuffix: '', valueDecimals: 0 }
-,type: 'area'},
-    allUsersData,
+,type: 'area'
+},
 {
-  
 type: 'pie',
 name: 'Distribution',
 data: [
-  {name: 'OK', y: 36960.0, color: '#68b65c'},{name: 'KO', y: 0.0, color: '#f15b4f'}
+  {name: 'OK', y: 36960, color: '#68b65c'},
+  {name: 'KO', y: 0, color: '#f15b4f'}
 ],
 center: [775, -40],
 size: 70,
 showInLegend: false,
 dataLabels: { enabled: false },
 dataGrouping: { enabled: false }
-
 }
-
   ]
-});
-
-requestsChart.setTitle({
-  text: '<span class="chart_title">Number of responses per second</span>',
-  useHTML: true
 });
 
     });

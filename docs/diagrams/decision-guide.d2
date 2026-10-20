@@ -1,0 +1,34 @@
+...@palette
+
+direction: right
+
+start: "¿Qué prioriza\ntu servicio?" {class: accent; shape: diamond}
+
+critical: "API crítica\n(pagos, stock, auth)"
+peaks: "APIs internas\ncon picos fuertes"
+latency: "Endpoints sensibles\na la latencia"
+simple: "Operación simple"
+footprint: "Arranque rápido /\npoca memoria"
+
+c1: "Pesa más: estabilidad y KO bajo\nAceptable: KO ≈ 0 % y p99 controlado"
+c2: "Pesa más: throughput + estabilidad\nAceptable: req/s alto sin que crezca el KO"
+c3: "Pesa más: p95/p99 bajos\nAceptable: p95/p99 bajos y consistentes"
+c4: "Pesa más: predictibilidad\nAceptable: comportamiento estable y repetible"
+c5: "Pesa más: tiempo de inicio y huella\nAceptable: menor huella con KO bajo"
+
+r1: "El runtime más\nestable en stress"
+r2: "El runtime con mejor\nequilibrio en stress"
+r3: "El runtime con mejor\ncola de latencia"
+r4: "El runtime con\nmenor variabilidad"
+r5: "Native, si mantiene\nla estabilidad"
+
+start -> critical -> c1 -> r1
+start -> peaks -> c2 -> r2
+start -> latency -> c3 -> r3
+start -> simple -> c4 -> r4
+start -> footprint -> c5 -> r5
+
+tiebreak: "Desempate\n· KO parecido → decide por p95/p99\n· Mejor media pero peor KO o p99 → peor para el usuario real" {
+  near: bottom-center
+  style.stroke-dash: 3
+}

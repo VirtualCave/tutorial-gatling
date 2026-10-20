@@ -3,8 +3,8 @@ package com.example.tutorialgatling.model;
 import java.time.Instant;
 
 /**
- * Entidad de dominio que representa un ítem en el "almacén" simulado.
- * Modela los campos típicos de un producto en un CRUD real.
+ * Domain entity representing an item in the simulated "warehouse".
+ * Models the typical fields of a product in a real CRUD application.
  */
 public record Item(
         String id,

@@ -1,8 +1,8 @@
 package com.example.tutorialgatling.api;
 
 /**
- * DTO de entrada para crear o actualizar un ítem.
- * Refleja lo que enviaría un cliente en una app CRUD real.
+ * Input DTO used to create or update an item.
+ * Mirrors what a client would send to a real CRUD application.
  */
 public record ItemRequest(
         String name,

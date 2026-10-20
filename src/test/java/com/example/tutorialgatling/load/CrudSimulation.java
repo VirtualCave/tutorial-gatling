@@ -16,18 +16,18 @@ import static io.gatling.javaapi.http.HttpDsl.http;
 import static io.gatling.javaapi.http.HttpDsl.status;
 
 /**
- * Simulación de carga CRUD realista contra {@code /api/crud}.
+ * Realistic CRUD load simulation against {@code /api/crud}.
  * <p>
- * Modela un flujo CRUD fijo y repetible para que los tres entornos
- * (classic JVM, JVM virtual threads y native) reciban exactamente el mismo
- * número de peticiones y el mismo orden de operaciones.
- *
- * Todos los parámetros son sobreescribibles con propiedades de sistema (-D) para
- * experimentar con diferentes cargas sin recompilar.
+ * Models a fixed, repeatable CRUD flow so that the three runtimes
+ * (classic JVM, JVM with virtual threads and native) receive exactly the same
+ * number of requests in the same order.
+ * <p>
+ * Every parameter can be overridden with system properties (-D) to experiment
+ * with different loads without recompiling.
  */
 public class CrudSimulation extends Simulation {
 
-    // ── Parámetros de carga configurables ────────────────────────────────────
+    // ── Configurable load parameters ───────────────────────────────────────
     private final int atOnceUsers       = intProp("gatling.atOnceUsers", 40);
     private final int rampUsers         = intProp("gatling.rampUsers", 400);
     private final int rampSeconds       = intProp("gatling.rampSeconds", 30);
@@ -35,30 +35,30 @@ public class CrudSimulation extends Simulation {
     private final int pauseMinMillis    = intProp("gatling.pauseMinMillis", 20);
     private final int pauseMaxMillis    = intProp("gatling.pauseMaxMillis", 80);
 
-    // ── Categorías disponibles (simulan un catálogo multi-categoría) ─────────
+    // ── Available categories (emulate a multi-category catalogue) ──────────
     private static final String[] CATEGORIES = {
             "electronics", "clothing", "food", "sports", "books", "home", "toys"
     };
 
-    // ── Feeder con datos deterministas ────────────────────────────────────────
-    // Usa un conjunto fijo de ítems y los recicla en orden circular para que
-    // cada ejecución reciba exactamente la misma secuencia de payloads.
+    // ── Deterministic data feeder ────────────────────────────────────────────────────────────────────────────────────
+    // Uses a fixed set of items and recycles them in circular order so that
+    // every run receives exactly the same sequence of payloads.
     private final FeederBuilder<Object> itemFeeder =
             listFeeder(generateItems()).circular();
 
-    // ── Protocolo HTTP ────────────────────────────────────────────────────────
+    // ── HTTP protocol ─────────────────────────────────────────────────────────
     private final HttpProtocolBuilder httpProtocol = http
             .baseUrl(System.getProperty("baseUrl", "http://localhost:8080"))
             .contentTypeHeader("application/json")
             .acceptHeader("application/json")
-            // Keep-alive para reutilizar conexiones como haría un cliente real
+            // Keep-alive to reuse connections like a real client would
             .connectionHeader("keep-alive")
             .shareConnections();
 
-    // ── Escenario único y determinista ───────────────────────────────────────
-    // Cada usuario ejecuta exactamente la misma secuencia:
+    // ── Single deterministic scenario ───────────────────────────────────────────────────────────────────────────────
+    // Every user runs exactly the same sequence:
     // create -> get -> list -> update -> get -> patch stock -> delete.
-    // Así los 3 entornos reciben el mismo número de peticiones y el mismo mix.
+    // This way the three runtimes receive the same number of requests and mix.
     private final ScenarioBuilder benchmark = scenario("crud-benchmark")
             .repeat(iterationsPerUser).on(
                     feed(itemFeeder)
@@ -124,7 +124,7 @@ public class CrudSimulation extends Simulation {
                             )
             );
 
-    // ── Setup de inyección ────────────────────────────────────────────────────
+    // ── Injection setup ───────────────────────────────────────────────────────
     {
         setUp(
                 benchmark.injectOpen(
@@ -136,7 +136,7 @@ public class CrudSimulation extends Simulation {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    /** Genera una lista de mapas con datos de ítems variados para el feeder. */
+    /** Builds a list of maps with varied item data for the feeder. */
     private static List<Map<String, Object>> generateItems() {
         int count = 500;
         String[] adjectives = {"Premium", "Basic", "Professional", "Compact", "Deluxe",
@@ -152,7 +152,7 @@ public class CrudSimulation extends Simulation {
             item.put("name",        adj + " " + noun + " " + (i + 1));
             item.put("description", "High-quality " + adj.toLowerCase() + " " + noun.toLowerCase()
                     + " for professional use. SKU-" + String.format("%05d", i + 1));
-            // Valores deterministas: el mismo feed produce el mismo tráfico en todas las ejecuciones.
+            // Deterministic values: the same feed produces the same traffic on every run.
             double price = Math.round((19.90 + (i % 250) * 0.87) * 100.0) / 100.0;
             item.put("price",       price);
             item.put("priceText",   String.format(java.util.Locale.US, "%.2f", price));

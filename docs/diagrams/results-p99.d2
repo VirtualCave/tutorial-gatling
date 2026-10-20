@@ -1,0 +1,21 @@
+...@palette
+
+direction: right
+
+baseline: "p99 en baseline" {
+  direction: down
+  cb: "JVM clásica\n286 ms"
+  vb: "JVM + Virtual Threads\n314 ms"
+  nb: "Nativo + Virtual Threads\n57 ms"
+}
+
+stress: "p99 en stress" {
+  direction: down
+  cs: "JVM clásica\n1 439 ms"
+  vs: "JVM + Virtual Threads\n622 ms"
+  ns: "Nativo + Virtual Threads\n98 ms" {class: accent}
+}
+
+baseline.cb -> stress.cs: "×5,0"
+baseline.vb -> stress.vs: "×2,0"
+baseline.nb -> stress.ns: "×1,7" {class: accent-edge}

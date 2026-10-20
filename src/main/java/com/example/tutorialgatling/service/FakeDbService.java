@@ -21,92 +21,87 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Simula el comportamiento de una base de datos relacional sin usar ninguna real.
+ * Emulates the behaviour of a relational database without using a real one.
  * <p>
- * Características realistas:
+ * Realistic characteristics:
  * <ul>
- *   <li><b>Pool de conexiones</b>: Semáforo que limita la concurrencia máxima,
- *       análogo a HikariCP con {@code maximumPoolSize}. Si el pool se agota,
- *       la petición falla con 503 (igual que una app real bajo saturación).</li>
- *   <li><b>Latencia con jitter</b>: READ simula lookup por clave primaria indexada
- *       (2-8 ms); WRITE simula INSERT/UPDATE con mantenimiento de índice (5-15 ms);
- *       LIST simula un SELECT paginado cuyo coste crece con el número de filas.</li>
- *   <li><b>Contención de escritura</b>: Las escrituras adquieren un write-lock ligero
- *       que bloquea lecturas concurrentes del mismo recurso, reproduciendo el efecto
- *       de row-level locking de motores como PostgreSQL.</li>
- *   <li><b>Almacenamiento en memoria</b>: ConcurrentHashMap como "tabla" en RAM;
- *       los datos persisten hasta que se eliminan explícitamente (no hay TTL),
- *       igual que en una BD real.</li>
+ *   <li><b>Connection pool</b>: a semaphore caps the maximum concurrency, like
+ *       HikariCP's {@code maximumPoolSize}. When the pool is exhausted the request
+ *       fails with 503, just as a real application would under saturation.</li>
+ *   <li><b>Latency with jitter</b>: READ emulates an indexed primary-key lookup,
+ *       WRITE emulates an INSERT/UPDATE with index maintenance, and LIST emulates a
+ *       paginated SELECT whose cost grows with the number of rows.</li>
+ *   <li><b>In-memory storage</b>: a ConcurrentHashMap acts as an in-RAM "table";
+ *       data lives until it is explicitly deleted (no TTL), as in a real database.</li>
  * </ul>
  */
 @Service
 public class FakeDbService {
 
-    // ── Pool de conexiones ────────────────────────────────────────────────────
-    /** Máximo de queries simultáneas (análogo a maximumPoolSize de HikariCP). */
+    // ── Connection pool ───────────────────────────────────────────────────────
+    /** Maximum concurrent queries (equivalent to HikariCP maximumPoolSize). */
     @Value("${app.db.pool-size:50}")
     private int poolSize;
 
-    /** Milisegundos máximos esperando una conexión libre antes de lanzar 503. */
+    /** Maximum milliseconds to wait for a free connection before returning 503. */
     @Value("${app.db.pool-timeout-ms:500}")
     private long poolTimeoutMs;
 
-    // ── Latencias base configurables ─────────────────────────────────────────
-    /** Latencia base (ms) de una lectura por clave primaria. */
+    // ── Configurable base latencies ──────────────────────────────────────────
+    /** Base latency (ms) of a primary-key read. */
     @Value("${app.db.read-base-ms:2}")
     private int readBaseMs;
 
-    /** Jitter máximo adicional (ms) sobre la latencia de lectura. */
+    /** Maximum extra jitter (ms) added to the read latency. */
     @Value("${app.db.read-jitter-ms:6}")
     private int readJitterMs;
 
-    /** Latencia base (ms) de una escritura (INSERT / UPDATE / DELETE). */
+    /** Base latency (ms) of a write (INSERT / UPDATE / DELETE). */
     @Value("${app.db.write-base-ms:5}")
     private int writeBaseMs;
 
-    /** Jitter máximo adicional (ms) sobre la latencia de escritura. */
+    /** Maximum extra jitter (ms) added to the write latency. */
     @Value("${app.db.write-jitter-ms:10}")
     private int writeJitterMs;
 
-    /** Latencia base (ms) de un SELECT paginado (coste mínimo de la query). */
+    /** Base latency (ms) of a paginated SELECT (minimum query cost). */
     @Value("${app.db.list-base-ms:8}")
     private int listBaseMs;
 
     /**
-     * Microsegundos adicionales por fila encontrada en un LIST.
-     * Modela el coste de serialización de resultado (fetch + marshal).
+     * Extra microseconds per row found by a LIST.
+     * Models the cost of result serialisation (fetch + marshal).
      */
     @Value("${app.db.list-per-row-micros:80}")
     private int listPerRowMicros;
 
-    // ── Estado interno ────────────────────────────────────────────────────────
+    // ── Internal state ────────────────────────────────────────────────────────
     /**
-     * Tabla en memoria ("base de datos").
+     * In-memory table (the "database").
      * <p>
-     * Pre-dimensionada con capacidad inicial alta para evitar eventos de
-     * <em>rehash/resize</em> bajo carga. Cada resize obliga a un bloque
-     * {@code synchronized} interno de {@link java.util.concurrent.ConcurrentHashMap}
-     * que <b>pina</b> el carrier thread de los Virtual Threads, impidiendo que
-     * otros VTs progresen mientras dura el rehash. Con 8 192 buckets iniciales
-     * (factor de carga 0.75 → hasta ~6 000 entradas sin resize) se elimina
-     * esta fuente de contención bajo estrés.
+     * Pre-sized with a large initial capacity to avoid <em>rehash/resize</em>
+     * events under load. A resize enters internal {@code synchronized} blocks of
+     * {@link java.util.concurrent.ConcurrentHashMap}, so other threads touching
+     * the same bins have to wait while the table is being transferred. With 8,192
+     * initial buckets (load factor 0.75, so up to ~6,000 entries without resizing)
+     * this source of contention disappears under stress.
      */
     private final Map<String, Item> store = new ConcurrentHashMap<>(8192);
 
-    /** Simula el pool de conexiones de la BD. Se inicializa en {@link #init()}. */
+    /** Emulates the database connection pool. Initialised in {@link #init()}. */
     private Semaphore connectionPool;
 
     @PostConstruct
     void init() {
-        // fair=true → evita starvation, similar a la cola FIFO de HikariCP
+        // fair=true prevents starvation, similar to HikariCP FIFO queueing
         connectionPool = new Semaphore(poolSize, true);
     }
 
     // ── CRUD ──────────────────────────────────────────────────────────────────
 
     /**
-     * Crea un nuevo ítem (INSERT).
-     * Coste: write-latency + adquisición de conexión.
+     * Creates a new item (INSERT).
+     * Cost: write latency + connection acquisition.
      */
     public Item create(ItemRequest request) {
         acquireConnection();
@@ -124,8 +119,8 @@ public class FakeDbService {
     }
 
     /**
-     * Crea o reemplaza un ítem con ID proporcionado por cliente.
-     * Se usa en benchmarks para mantener una secuencia de requests determinista.
+     * Creates or replaces an item using a client-provided ID.
+     * Used by the benchmarks to keep a deterministic request sequence.
      */
     public Item createWithId(String id, ItemRequest request) {
         acquireConnection();
@@ -142,8 +137,8 @@ public class FakeDbService {
     }
 
     /**
-     * Busca un ítem por su clave primaria (SELECT WHERE id = ?).
-     * Coste: read-latency + adquisición de conexión.
+     * Finds an item by primary key (SELECT WHERE id = ?).
+     * Cost: read latency + connection acquisition.
      */
     public Optional<Item> findById(String id) {
         acquireConnection();
@@ -156,9 +151,9 @@ public class FakeDbService {
     }
 
     /**
-     * Devuelve una página de ítems opcionalmente filtrados por categoría
+     * Returns a page of items, optionally filtered by category
      * (SELECT … WHERE category = ? ORDER BY created_at DESC LIMIT ? OFFSET ?).
-     * Coste: list-latency proporcional al número de filas encontradas.
+     * Cost: list latency proportional to the number of rows found.
      */
     public PageResult<Item> findAll(int page, int size, String category) {
         acquireConnection();
@@ -168,7 +163,7 @@ public class FakeDbService {
                             || item.category().equalsIgnoreCase(category))
                     .sorted(Comparator.comparing(Item::createdAt).reversed())
                     .toList();
-            // La latencia del LIST crece con el número de filas (fetch + marshal)
+            // LIST latency grows with the number of rows (fetch + marshal)
             simulateListLatency(filtered.size());
             return PageResult.of(filtered, page, size);
         } finally {
@@ -177,9 +172,9 @@ public class FakeDbService {
     }
 
     /**
-     * Actualiza un ítem existente (UPDATE … WHERE id = ?).
-     * Coste: write-latency + adquisición de conexión.
-     * Devuelve empty si el ítem no existe (análogo a 0 rows affected).
+     * Updates an existing item (UPDATE … WHERE id = ?).
+     * Cost: write latency + connection acquisition.
+     * Returns empty when the item does not exist (equivalent to 0 rows affected).
      */
     public Optional<Item> update(String id, ItemRequest request) {
         acquireConnection();
@@ -196,8 +191,8 @@ public class FakeDbService {
     }
 
     /**
-     * Elimina un ítem (DELETE WHERE id = ?).
-     * Devuelve {@code true} si existía, {@code false} si no (0 rows affected).
+     * Deletes an item (DELETE WHERE id = ?).
+     * Returns {@code true} if it existed, {@code false} otherwise (0 rows affected).
      */
     public boolean delete(String id) {
         acquireConnection();
@@ -209,12 +204,12 @@ public class FakeDbService {
         }
     }
 
-    /** Número total de ítems almacenados (análogo a COUNT(*)). */
+    /** Total number of stored items (equivalent to COUNT(*)). */
     public int count() {
         return store.size();
     }
 
-    /** Estadísticas del pool de conexiones para el endpoint de métricas. */
+    /** Connection pool statistics for the metrics endpoint. */
     public Map<String, Object> poolStats() {
         return Map.of(
                 "poolSize", poolSize,
@@ -224,18 +219,17 @@ public class FakeDbService {
         );
     }
 
-    /** Vacía la tabla completa (truncate). Usado en tests y setup de benchmark. */
+    /** Empties the whole table (truncate). Used by tests and benchmark setup. */
     public void clearAll() {
         store.clear();
     }
 
-    // ── Helpers de latencia ───────────────────────────────────────────────────
+    // ── Latency helpers ───────────────────────────────────────────────────────
 
     /**
-     * Adquiere una "conexión" del pool o lanza 503 si se agota el tiempo de espera.
-     * Este es el punto donde las plataformas de threading muestran su diferencia:
-     * con virtual threads el OS-thread queda libre mientras espera el semáforo;
-     * con threads clásicos el OS-thread queda bloqueado.
+     * Acquires a "connection" from the pool or throws 503 when the wait times out.
+     * This is where the threading models differ: with virtual threads the OS thread
+     * is released while waiting on the semaphore; with platform threads it stays blocked.
      */
     private void acquireConnection() {
         try {
@@ -254,25 +248,25 @@ public class FakeDbService {
     }
 
     /**
-     * Simula la latencia de un SELECT por clave primaria con jitter aleatorio.
-     * El jitter modela variaciones de carga del motor de BD, GC del servidor, etc.
+     * Emulates the latency of a primary-key SELECT with random jitter.
+     * The jitter models load variations in the database engine, server GC, etc.
      */
     private void simulateReadLatency() {
         sleepMillis(readBaseMs + ThreadLocalRandom.current().nextInt(readJitterMs + 1));
     }
 
     /**
-     * Simula la latencia de INSERT/UPDATE/DELETE con jitter aleatorio.
-     * Las escrituras son más lentas que las lecturas por el WAL y mantenimiento de índice.
+     * Emulates INSERT/UPDATE/DELETE latency with random jitter.
+     * Writes are slower than reads because of the WAL and index maintenance.
      */
     private void simulateWriteLatency() {
         sleepMillis(writeBaseMs + ThreadLocalRandom.current().nextInt(writeJitterMs + 1));
     }
 
     /**
-     * Simula la latencia de un SELECT paginado.
-     * El coste base cubre el parsing/planning; el coste por fila modela
-     * la serialización del result-set (fetch + marshal a objetos Java).
+     * Emulates the latency of a paginated SELECT.
+     * The base cost covers parsing/planning; the per-row cost models result-set
+     * serialisation (fetch + marshal into Java objects).
      */
     private void simulateListLatency(int rowCount) {
         long totalMicros = (long) listBaseMs * 1_000L

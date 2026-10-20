@@ -1,0 +1,32 @@
+...@palette
+
+direction: right
+
+s1: "ClassNotFoundException o\nmétodos ausentes en runtime"
+s2: "Recurso no encontrado"
+s3: "Build sin memoria"
+s4: "Binario más lento\nque la JVM"
+s5: "release 26 not supported"
+
+c1: "Reflexión no registrada" {class: accent}
+c2: "No se incluyó\nen la imagen" {class: accent}
+c3: "Heap del compilador\ninsuficiente" {class: accent}
+c4: "quickBuild=true\no falta de PGO" {class: accent}
+c5: "Compilar en nativo\nsin el perfil" {class: accent}
+
+f1: "Agente de trazas o\nRuntimeHintsRegistrar"
+f2: "Registrar el recurso con\nhints o resource-config.json"
+f3: "-J-Xmx… en buildArgs y más\nmemoria en Docker Desktop"
+f4: "-DquickBuild=false; valorar\nOracle GraalVM con PGO"
+f5: "Usar siempre -Pnative\n(fija java.version=25)"
+
+s1 -> c1: causa
+s2 -> c2: causa
+s3 -> c3: causa
+s4 -> c4: causa
+s5 -> c5: causa
+c1 -> f1: solución
+c2 -> f2: solución
+c3 -> f3: solución
+c4 -> f4: solución
+c5 -> f5: solución

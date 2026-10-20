@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1.7
 
-FROM maven:3.9.11-eclipse-temurin-25 AS maven-dist
+# GraalVM Community native-image is published for JDK 25 (LTS) but not for JDK 26.
+# The "native" Maven profile therefore compiles with release 25; see pom.xml.
+FROM maven:3.9.16-eclipse-temurin-25 AS maven-dist
 
 FROM ghcr.io/graalvm/native-image-community:25 AS deps
 WORKDIR /workspace

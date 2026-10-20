@@ -1,0 +1,38 @@
+...@palette
+
+direction: down
+
+compose: "docker-compose.yml · app-vt" {
+  direction: down
+  profile: "SPRING_PROFILES_ACTIVE: vt"
+  scheduler: "JAVA_TOOL_OPTIONS\n-Djdk.virtualThreadScheduler.parallelism=1\n-Djdk.virtualThreadScheduler.maxPoolSize=256"
+}
+
+base: "application.yml (base)" {
+  direction: down
+  b1: "spring.threads.virtual.enabled: false"
+  b2: "app.db.pool-timeout-ms: 3000"
+}
+
+vt: "application-vt.yml (sobrescribe)" {
+  class: accent
+  direction: down
+  v1: "spring.threads.virtual.enabled: true"
+  v2: "server.tomcat.max-connections: 600\nserver.tomcat.accept-count: 300"
+  v3: "app.db.pool-timeout-ms: 1500"
+}
+
+effects: "Efecto" {
+  direction: down
+  e0: "Carriers alineados con 1 CPU"
+  e1: "Una petición = un hilo virtual"
+  e2: "Control de admisión en Tomcat"
+  e3: "Fail-fast bajo saturación"
+}
+
+compose.profile -> base: "1 · carga"
+base -> vt: "2 · sobrescribe" {class: accent-edge}
+compose.scheduler -> effects.e0
+vt.v1 -> effects.e1
+vt.v2 -> effects.e2
+vt.v3 -> effects.e3

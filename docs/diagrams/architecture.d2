@@ -1,0 +1,32 @@
+...@palette
+
+direction: right
+
+runner: "mvn verify\n(failsafe *PerformanceIT)" {shape: rectangle}
+
+gatling: "Gatling\nCrudSimulation" {class: accent}
+
+compose: "docker compose\n(1 CPU · 500 MB por servicio)" {
+  classic: "app-classic\nJVM · platform threads\n:8080"
+  vt: "app-vt\nJVM · virtual threads\n:8081"
+  native: "app-native-vt\nGraalVM native · VT\n:8082"
+}
+
+observability: "Observabilidad" {
+  otel: "otel-collector\n:4317"
+  jaeger: "Jaeger\n:16686"
+  otel -> jaeger: trazas
+}
+
+reports: "benchmarks/\n<Escenario>/index.html" {shape: page}
+comparison: "comparison-baseline-stress.md" {shape: page}
+
+runner -> compose: "1 · levanta un runtime"
+runner -> gatling: "2 · lanza la carga"
+gatling -> compose.classic: HTTP {class: accent-edge}
+gatling -> compose.vt: HTTP {class: accent-edge}
+gatling -> compose.native: HTTP {class: accent-edge}
+compose.classic -> observability.otel: OTLP
+compose.vt -> observability.otel: OTLP
+gatling -> reports: "3 · informe HTML"
+reports -> comparison: "4 · ComparisonReportGenerator"

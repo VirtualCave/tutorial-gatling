@@ -44,7 +44,7 @@ abstract class AbstractPerformanceIT {
         try {
             runProcess(List.of("docker", "compose", "down", "--remove-orphans"), false);
         } catch (Exception ignored) {
-            // Limpieza best-effort.
+            // Best-effort cleanup.
         }
     }
 
@@ -63,12 +63,12 @@ abstract class AbstractPerformanceIT {
                     return;
                 }
             } catch (Exception ignored) {
-                // El servicio aún no está listo.
+                // The service is not ready yet.
             }
             Thread.sleep(2000);
         }
 
-        Assertions.fail("Timeout esperando health endpoint: " + url);
+        Assertions.fail("Timed out waiting for health endpoint: " + url);
     }
 
     protected void runGatling(
@@ -85,6 +85,11 @@ abstract class AbstractPerformanceIT {
 
         List<String> command = new ArrayList<>();
         command.add(javaExecutable);
+        // Gatling writes its binary simulation log through reflective access to java.lang.
+        command.add("--add-opens=java.base/java.lang=ALL-UNNAMED");
+        // Netty (used by Gatling) relies on native access and sun.misc.Unsafe for its buffers.
+        command.add("--enable-native-access=ALL-UNNAMED");
+        command.add("--sun-misc-unsafe-memory-access=allow");
         command.add("-DbaseUrl=" + baseUrl);
         command.add("-Dgatling.http.ahc.requestTimeout=8000");
         for (Map.Entry<String, String> entry : gatlingProperties.entrySet()) {
@@ -176,14 +181,14 @@ abstract class AbstractPerformanceIT {
         return directoriesAfter.stream()
                 .filter(path -> !directoriesBefore.contains(path))
                 .max(Comparator.comparing(this::lastModifiedTime))
-                .orElseThrow(() -> new IOException("No se encontró ningún directorio nuevo de Gatling en " + root));
+                .orElseThrow(() -> new IOException("No new Gatling report directory found in " + root));
     }
 
     private java.nio.file.attribute.FileTime lastModifiedTime(Path path) {
         try {
             return Files.getLastModifiedTime(path);
         } catch (IOException e) {
-            throw new RuntimeException("No se pudo leer la fecha de modificación de " + path, e);
+            throw new RuntimeException("Could not read the last modified time of " + path, e);
         }
     }
 
@@ -210,7 +215,7 @@ abstract class AbstractPerformanceIT {
         int exitCode = process.waitFor();
 
         if (exitCode != 0 && failOnError) {
-            Assertions.fail("Comando falló (" + String.join(" ", command) + "):\n" + output);
+            Assertions.fail("Command failed (" + String.join(" ", command) + "):\n" + output);
         }
     }
 

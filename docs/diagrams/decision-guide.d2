@@ -10,23 +10,17 @@ latency: "Endpoints sensibles\na la latencia"
 simple: "Operación simple"
 footprint: "Arranque rápido /\npoca memoria"
 
-c1: "Pesa más: estabilidad y KO bajo\nAceptable: KO ≈ 0 % y p99 controlado"
-c2: "Pesa más: throughput + estabilidad\nAceptable: req/s alto sin que crezca el KO"
-c3: "Pesa más: p95/p99 bajos\nAceptable: p95/p99 bajos y consistentes"
-c4: "Pesa más: predictibilidad\nAceptable: comportamiento estable y repetible"
-c5: "Pesa más: tiempo de inicio y huella\nAceptable: menor huella con KO bajo"
+r1: "Pesa más: estabilidad y KO bajo\nAceptable: KO ≈ 0 % y p99 controlado\n→ el runtime más estable en stress"
+r2: "Pesa más: throughput + estabilidad\nAceptable: req/s alto sin que crezca el KO\n→ el runtime con mejor equilibrio en stress"
+r3: "Pesa más: p95/p99 bajos\nAceptable: p95/p99 bajos y consistentes\n→ el runtime con mejor cola de latencia"
+r4: "Pesa más: predictibilidad\nAceptable: comportamiento estable y repetible\n→ el runtime con menor variabilidad"
+r5: "Pesa más: tiempo de inicio y huella\nAceptable: menor huella con KO bajo\n→ native, si mantiene la estabilidad"
 
-r1: "El runtime más\nestable en stress"
-r2: "El runtime con mejor\nequilibrio en stress"
-r3: "El runtime con mejor\ncola de latencia"
-r4: "El runtime con\nmenor variabilidad"
-r5: "Native, si mantiene\nla estabilidad"
-
-start -> critical -> c1 -> r1
-start -> peaks -> c2 -> r2
-start -> latency -> c3 -> r3
-start -> simple -> c4 -> r4
-start -> footprint -> c5 -> r5
+start -> critical -> r1
+start -> peaks -> r2
+start -> latency -> r3
+start -> simple -> r4
+start -> footprint -> r5
 
 tiebreak: "Desempate\n· KO parecido → decide por p95/p99\n· Mejor media pero peor KO o p99 → peor para el usuario real" {
   near: bottom-center

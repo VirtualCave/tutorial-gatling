@@ -4,18 +4,18 @@ direction: right
 
 baseline: "p99 en baseline" {
   direction: down
-  cb: "JVM clásica\n286 ms"
-  vb: "JVM + Virtual Threads\n314 ms"
-  nb: "Nativo + Virtual Threads\n57 ms"
+  cb: "JVM clásica\n403 ms"
+  vb: "JVM + Virtual Threads\n287 ms"
+  nb: "Nativo + Virtual Threads\n56 ms"
 }
 
 stress: "p99 en stress" {
   direction: down
-  cs: "JVM clásica\n1 439 ms"
-  vs: "JVM + Virtual Threads\n622 ms"
-  ns: "Nativo + Virtual Threads\n98 ms" {class: accent}
+  cs: "JVM clásica\n2 482 ms"
+  vs: "JVM + Virtual Threads\n8 001 ms (8,47 % KO)"
+  ns: "Nativo + Virtual Threads\n84 ms" {class: accent}
 }
 
-baseline.cb -> stress.cs: "×5,0"
-baseline.vb -> stress.vs: "×2,0"
-baseline.nb -> stress.ns: "×1,7" {class: accent-edge}
+baseline.cb -> stress.cs: "×6,2"
+baseline.vb -> stress.vs: "×27,9"
+baseline.nb -> stress.ns: "×1,5" {class: accent-edge}

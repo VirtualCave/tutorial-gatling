@@ -11,6 +11,7 @@ services:
       OTEL_METRICS_EXPORTER: none
       OTEL_LOGS_EXPORTER: none
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
     ports:
       - "8080:8080"
     mem_limit: 500m
@@ -35,6 +36,7 @@ services:
       OTEL_METRICS_EXPORTER: none
       OTEL_LOGS_EXPORTER: none
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
     ports:
       - "8081:8080"
     mem_limit: 500m
@@ -50,7 +52,7 @@ services:
     cpus: 1.0
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.104.0
+    image: otel/opentelemetry-collector-contrib:0.164.0
     command: ["--config=/etc/otelcol-contrib/config.yaml"]
     volumes:
       - ./infra/otel/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
@@ -58,14 +60,14 @@ services:
       - "4317:4317"
 
   jaeger:
-    image: jaegertracing/all-in-one:1.58
-    environment:
-      COLLECTOR_OTLP_ENABLED: "true"
+    # Jaeger 2 is built on the OpenTelemetry Collector: its default all-in-one
+    # configuration receives OTLP on 4317/4318 and serves the UI on 16686
+    image: jaegertracing/jaeger:2.22.0
     ports:
       - "16686:16686"
 
   prometheus:
-    image: prom/prometheus:v2.53.0
+    image: prom/prometheus:v3.15.1
     command:
       - --config.file=/etc/prometheus/prometheus.yml
     volumes:
@@ -74,7 +76,7 @@ services:
       - "9090:9090"
 
   grafana:
-    image: grafana/grafana:11.0.0
+    image: grafana/grafana:13.3.0
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin

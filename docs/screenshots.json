@@ -1,0 +1,14 @@
+{
+  "outputDir": "docs/img/gatling",
+  "viewport": { "width": 1400, "height": 900 },
+  "waitMillis": 2000,
+  "shots": [
+    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "file": "report-overview.png", "hide": [".simulation-information-container > .simulation-information-item:first-child"] },
+    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#StatsContainerId", "file": "report-stats.png", "hide": [".simulation-information-container > .simulation-information-item:first-child"] },
+    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#MaxConcurrentUsersContainerId", "file": "report-concurrent-users.png" },
+    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#ResponseTimeDistributionContainerId", "file": "report-distribution.png" },
+    { "page": "benchmarks/ClassicStressPerformance/index.html", "selector": "#ResponseTimeContainerId", "file": "report-percentiles-classic-stress.png" },
+    { "page": "benchmarks/NativeVirtualThreadsStressPerformance/index.html", "selector": "#ResponseTimeContainerId", "file": "report-percentiles-native-stress.png" },
+    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#RequestsContainerId", "file": "report-requests.png" }
+  ]
+}

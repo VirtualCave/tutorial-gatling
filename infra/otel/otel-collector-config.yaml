@@ -2,6 +2,8 @@ receivers:
   otlp:
     protocols:
       grpc:
+        # Recent collectors listen on localhost by default; the app reaches it from another container
+        endpoint: 0.0.0.0:4317
 
 processors:
   batch:

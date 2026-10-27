@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -17,7 +17,7 @@
     <description>Performance tutorial with Spring Boot and Gatling</description>
 
     <properties>
-        <java.version>26</java.version>
+        <java.version>27</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <gatling.version>3.16.0</gatling.version>
     </properties>
@@ -82,7 +82,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>3.6.1</version>
                 <configuration>
                     <includes>
                         <include>**/*BaselinePerformanceIT.java</include>
@@ -139,7 +139,7 @@
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
-                        <version>1.1.14</version>
+                        <version>1.1.17</version>
                         <extensions>true</extensions>
                         <configuration>
                             <quickBuild>${quickBuild}</quickBuild>

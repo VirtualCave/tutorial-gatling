@@ -1,5 +1,5 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
-//JAVA 26+
+//JAVA 27+
 //DEPS io.gatling:gatling-core-java:3.16.0
 //DEPS io.gatling:gatling-http-java:3.16.0
 //DEPS io.gatling:gatling-app:3.16.0

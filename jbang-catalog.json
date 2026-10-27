@@ -13,8 +13,8 @@
       "description": "Renders the D2 diagrams in docs/diagrams to SVG files in docs/img."
     },
     "screenshots": {
-      "script-ref": "jbang/ReportScreenshots.java",
-      "description": "Captures screenshots of the stored Gatling HTML reports into docs/img/gatling (no load test is run)."
+      "script-ref": "jbang/Screenshots.java",
+      "description": "Captures the screenshots described in docs/screenshots.json."
     }
   }
 }

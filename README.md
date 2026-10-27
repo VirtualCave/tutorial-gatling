@@ -12,7 +12,7 @@ El objetivo no es encontrar un «ganador absoluto», sino aprender a razonar sob
 
 ![Arquitectura del banco de pruebas](docs/img/architecture.svg)
 
-**Stack:** Java 26 · Spring Boot 4.1.1 · Gatling 3.16.0 · GraalVM Community 25 (solo para el binario nativo) · Docker Compose · JBang.
+**Stack:** Java 27 · Spring Boot 4.1.2 · Gatling 3.16.0 · GraalVM Community 25 (solo para el binario nativo) · Docker Compose · JBang.
 
 ---
 
@@ -100,7 +100,7 @@ Un ejemplo para decidir: el runtime A tiene p95 bajo, 0 % de KO y req/s alto; el
 
 | Herramienta | Versión | Para qué |
 |---|---|---|
-| JDK | 26 | Compilar, ejecutar los tests y lanzar Gatling |
+| JDK | 27 | Compilar, ejecutar los tests y lanzar Gatling |
 | Maven | 3.9+ | Construcción y orquestación de los benchmarks |
 | Docker Desktop / Docker Engine | Reciente, con Compose v2 | Ejecutar cada runtime con los mismos límites de CPU y memoria |
 | [JBang](https://www.jbang.dev) | Opcional | Lanzar simulaciones y utilidades sin Maven |
@@ -120,9 +120,9 @@ Para obtener resultados más consistentes:
 ```text
 .
 ├── README.md                         # this tutorial
-├── pom.xml                           # Java 26, Spring Boot 4.1.1, Gatling 3.16.0, native profile
+├── pom.xml                           # Java 27, Spring Boot 4.1.2, Gatling 3.16.0, native profile
 ├── docker-compose.yml                # app-classic, app-vt, app-native-vt + observability
-├── Dockerfile.jvm                    # JVM image (Temurin 26)
+├── Dockerfile.jvm                    # JVM image (Temurin 27)
 ├── Dockerfile.native                 # GraalVM native image (JDK 25)
 ├── jbang-catalog.json                # jbang simulate | compare
 ├── jbang/                            # JBang scripts
@@ -195,8 +195,9 @@ La configuración de Virtual Threads se activa en cadena: Docker Compose elige e
 
 ### 7.1 Nivel básico: activar los Virtual Threads
 
+En `application-vt.yml`:
+
 ```yaml
-# application-vt.yml
 spring:
   threads:
     virtual:
@@ -207,11 +208,13 @@ Con esta propiedad, Spring Boot configura Tomcat (y los ejecutores de tareas) pa
 
 ### 7.2 Nivel intermedio: activar el perfil en Docker
 
+En `docker-compose.yml`:
+
 ```yaml
 app-vt:
   build:
     context: .
-    dockerfile: Dockerfile.jvm      # same image as app-classic
+    dockerfile: Dockerfile.jvm
   environment:
     SPRING_PROFILES_ACTIVE: vt
 ```
@@ -232,7 +235,7 @@ JAVA_TOOL_OPTIONS: >-
 - `parallelism=1`: número de carrier threads del `ForkJoinPool`. Se alinea con `cpus: 1.0` para que no haya varios carriers compitiendo por la misma cuota de CPU.
 - `maxPoolSize=256`: máximo de carriers adicionales que la JVM puede crear temporalmente para **compensar** cuando un hilo virtual queda anclado (*pinned*) o hace E/S de fichero bloqueante.
 
-> **Novedad desde JDK 24 ([JEP 491](https://openjdk.org/jeps/491)).** Los bloques `synchronized` ya **no anclan** el hilo virtual al carrier. Hoy el anclaje se produce sobre todo al ejecutar código nativo (JNI/FFM) o en inicializadores de clase. Con Java 26 ya no es necesario sustituir `synchronized` por `ReentrantLock` para evitar el pinning.
+> **Novedad desde JDK 24 ([JEP 491](https://openjdk.org/jeps/491)).** Los bloques `synchronized` ya **no anclan** el hilo virtual al carrier. Hoy el anclaje se produce sobre todo al ejecutar código nativo (JNI/FFM) o en inicializadores de clase. Con Java 27 ya no es necesario sustituir `synchronized` por `ReentrantLock` para evitar el pinning.
 
 **Backpressure en Tomcat** (`application-vt.yml`):
 
@@ -246,12 +249,12 @@ server:
 
 Con hilos de plataforma, el tamaño del pool (200 por defecto) limita de forma natural cuántas peticiones se procesan a la vez. Con Virtual Threads ese límite desaparece, y cientos de hilos virtuales pueden competir por un único carrier cuando el cuello de botella es la CPU. `max-connections` actúa como válvula de admisión en el conector NIO, y `accept-count` es el backlog TCP antes de que el SO rechace conexiones.
 
-**Fail-fast en el pool simulado:**
+**Fail-fast en el pool simulado** (`application-vt.yml`; el perfil clásico usa 3000 ms):
 
 ```yaml
 app:
   db:
-    pool-timeout-ms: 1500   # classic uses 3000
+    pool-timeout-ms: 1500
 ```
 
 Con `pool-size=1000`, el semáforo no es el cuello de botella. Un timeout más corto devuelve 503 rápidamente en lugar de acumular hilos virtuales que acabarían agotando los 8 s de timeout de Gatling.
@@ -318,7 +321,7 @@ El perfil Maven `native` es la pieza central: define cómo se compila el binario
             <plugin>
                 <groupId>org.graalvm.buildtools</groupId>
                 <artifactId>native-maven-plugin</artifactId>
-                <version>1.1.14</version>
+                <version>1.1.17</version>
                 <extensions>true</extensions>
                 <configuration>
                     <quickBuild>${quickBuild}</quickBuild>
@@ -336,7 +339,7 @@ El perfil Maven `native` es la pieza central: define cómo se compila el binario
 ### 8.2 Nivel básico: `Dockerfile.native`
 
 ```dockerfile
-FROM maven:3.9.16-eclipse-temurin-25 AS maven-dist
+FROM maven:3.10.0-eclipse-temurin-25 AS maven-dist
 
 FROM ghcr.io/graalvm/native-image-community:25 AS deps
 WORKDIR /workspace
@@ -376,7 +379,7 @@ Diferencias respecto a `Dockerfile.jvm`:
 
 ### 8.4 Nivel avanzado
 
-**Memoria del compilador.** Si `native-image` falla con `OutOfMemoryError`, pásale más heap mediante `buildArgs`:
+**Memoria del compilador.** Si `native-image` falla con `OutOfMemoryError`, pásale más heap mediante `buildArgs` (ejemplo ilustrativo, el proyecto no lo necesita):
 
 ```xml
 <configuration>
@@ -397,11 +400,11 @@ Diferencias respecto a `Dockerfile.jvm`:
 
 - También puedes registrar *hints* de forma programática con `RuntimeHintsRegistrar` y `@ImportRuntimeHints`, que es la opción recomendada en Spring.
 
-**Heap en tiempo de ejecución.** El binario nativo también tiene un heap gestionado (Serial GC en GraalVM Community). Se ajusta pasando los flags al propio ejecutable:
+**Heap en tiempo de ejecución.** El binario nativo también tiene un heap gestionado (Serial GC en GraalVM Community). Se ajusta pasando los flags al propio ejecutable; en Docker Compose, con `command`, que se añade a los argumentos del `ENTRYPOINT` (ejemplo ilustrativo, el proyecto usa los valores por defecto):
 
 ```yaml
 app-native-vt:
-  command: ["-Xmx256m"]   # appended to the ENTRYPOINT arguments
+  command: ["-Xmx256m"]
 ```
 
 **Depuración.** Añade `<buildArg>-H:+ReportExceptionStackTraces</buildArg>` para obtener trazas completas de errores de build, y `<buildArg>-g</buildArg>` para incluir información de depuración.
@@ -429,6 +432,8 @@ docker compose down
 ![Diagnóstico de problemas con la compilación nativa](docs/img/native-troubleshooting.svg)
 
 ### 8.8 Integración continua (ejemplo con GitHub Actions)
+
+Un workflow ilustrativo, que el repositorio no incluye:
 
 ```yaml
 name: Native build
@@ -533,7 +538,7 @@ Cada escenario es un test de integración (`*BaselinePerformanceIT` / `*StressPe
 
 ![Pipeline de un benchmark](docs/img/benchmark-pipeline.svg)
 
-Gatling se lanza en un proceso Java aparte, con el classpath de test y los flags `--add-opens=java.base/java.lang=ALL-UNNAMED`, `--enable-native-access=ALL-UNNAMED` y `--sun-misc-unsafe-memory-access=allow`. Gatling 3.16 y Netty los necesitan para funcionar con Java 26.
+Gatling se lanza en un proceso Java aparte, con el classpath de test y los flags `--add-opens=java.base/java.lang=ALL-UNNAMED`, `--enable-native-access=ALL-UNNAMED` y `--sun-misc-unsafe-memory-access=allow`. Gatling 3.16 y Netty los necesitan para funcionar con Java 27.
 
 ### Ejecutar la suite
 
@@ -568,6 +573,37 @@ mvn -Dit.test=ClassicStressPerformanceIT -Dgatling.rampUsers=2000 verify
 
 Los informes se versionan en `benchmarks/` (y no en `target/`) para que cualquiera que clone el repositorio pueda estudiarlos sin ejecutar la suite.
 
+### Errores habituales al ejecutar la suite
+
+#### `Connection refused` durante stress
+
+- **Síntoma:** el KO sube con errores de conexión.
+- **Causa típica:** saturación del runtime o del conector HTTP.
+- **Qué revisar:** que Docker esté estable, los límites de `docker-compose.yml` y que no queden puertos ocupados por ejecuciones anteriores (`docker compose down --remove-orphans`).
+- **Acción:** repite solo el escenario fallido y baja temporalmente `gatling.rampUsers` para confirmar que es saturación.
+
+#### `Request timeout` (KO con tiempos altos)
+
+- **Síntoma:** el p99 se dispara y aparecen timeouts.
+- **Causa típica:** colas internas largas o CPU saturada.
+- **Acción:** usa baseline como referencia de salud y sube la carga de stress de forma progresiva hasta encontrar el punto de ruptura.
+
+#### Resultados muy distintos entre ejecuciones
+
+Normalmente se debe al ruido del entorno local (procesos en segundo plano, E/S, imágenes sin calentar). Repite el mismo escenario 2 o 3 veces y compara tendencias.
+
+#### El baseline ya tiene KO
+
+Antes de comparar runtimes hay que estabilizar el entorno: reduce la carga del baseline hasta recuperar un KO cercano a 0 % en los tres runtimes.
+
+#### Gatling falla con `IllegalAccessException … does not open java.lang`
+
+Gatling 3.16 necesita `--add-opens=java.base/java.lang=ALL-UNNAMED` con Java 27. `AbstractPerformanceIT` y `jbang simulate` ya lo incluyen. Si lanzas Gatling de otra forma, añádelo tú.
+
+#### No aparece el informe HTML
+
+Comprueba la salida de failsafe en `target/failsafe-reports/` y que el test no haya fallado antes de terminar Gatling. Empieza por un único baseline (`mvn -Dit.test=ClassicBaselinePerformanceIT verify`).
+
 ---
 
 ## 12. Cómo leer el informe HTML de Gatling
@@ -584,7 +620,7 @@ El informe tiene dos pestañas: **Global**, con el agregado de todas las peticio
 - **Number of requests:** cada sector es una petición del escenario, en verde las OK y en rojo las KO.
 - **Run Information:** la duración y la descripción de la ejecución. La descripción es el valor que `AbstractPerformanceIT` pasa con `-rd`, por ejemplo `jvm-virtual-threads-stress`.
 
-**Qué revisar:** que la barra *failed* esté vacía y que la mayoría de las peticiones caiga en el primer tramo.
+**Qué revisar:** que la barra *failed* esté vacía y que la mayoría de las peticiones caiga en el primer tramo. En esta ejecución no ocurre ninguna de las dos cosas: la JVM con Virtual Threads se saturó en stress (8,47 % de KO, ver la sección 13).
 
 ### Tabla de estadísticas
 
@@ -599,7 +635,8 @@ Es la parte más importante del informe. La fila **All Requests** agrega todas l
 
 **Qué revisar:**
 
-- Busca la petición más lenta. Aquí `adjust-stock` tiene la mediana más alta (103 ms) porque hace dos operaciones contra la «base de datos»: lee el ítem y después lo actualiza.
+- Busca la petición más lenta. Aquí `adjust-stock` tiene la mediana más alta (993 ms) porque hace dos operaciones contra la «base de datos»: lee el ítem y después lo actualiza.
+- Mira el % KO por petición. Las de lectura, actualización y borrado tienen algo más de KO que `create-item` porque, cuando el alta de un artículo no llega a tiempo, las peticiones siguientes sobre ese artículo reciben un 404.
 - Una desviación típica del orden de la media indica tiempos muy irregulares: hay peticiones que esperan en cola y otras que no.
 
 ### Usuarios concurrentes
@@ -616,7 +653,7 @@ Muestra cuántos usuarios virtuales están activos en cada instante y refleja el
 
 Es un histograma que indica qué porcentaje de peticiones tardó cada tiempo.
 
-**Qué revisar:** la forma de la distribución. En la captura hay un primer grupo grande por debajo de 100 ms, las peticiones atendidas sin esperar, y un segundo grupo entre 150 y 450 ms, las que han esperado su turno. Una distribución con varias «jorobas» o con una cola larga a la derecha indica colas internas.
+**Qué revisar:** la forma de la distribución. En la captura hay un pequeño grupo por debajo de 100 ms, las peticiones atendidas sin esperar; el grueso entre 400 y 1 200 ms, las que han esperado su turno; una cola hasta unos 2 s, y una barra roja aislada en 8 s, que son los *timeouts*. Una distribución con varias «jorobas» o con una cola larga a la derecha indica colas internas.
 
 ### Percentiles a lo largo del tiempo
 
@@ -628,7 +665,7 @@ con el del binario nativo en el mismo escenario:
 
 ![Percentiles en el tiempo: binario nativo en stress](docs/img/gatling/report-percentiles-native-stress.png)
 
-En la JVM clásica, el p99 (en morado) y el máximo superan los 2 s mientras dura el pico de carga, y vuelven a bajar cuando la carga disminuye. En el binario nativo, tras un pequeño pico en los primeros segundos, todas las curvas se mantienen planas por debajo de 100 ms. Fíjate en la escala del eje vertical de cada gráfica.
+En la JVM clásica, el p99 (en morado) llega a unos 5 s y el máximo a unos 7 s en el pico de carga, y vuelven a bajar cuando la carga disminuye. En el binario nativo, tras un pequeño pico en los primeros segundos, todas las curvas se mantienen planas por debajo de 100 ms. Fíjate en la escala del eje vertical de cada gráfica.
 
 **Qué revisar:** si los picos coinciden con el pico de usuarios concurrentes, si el sistema se recupera solo y si las bandas de percentiles altos se separan mucho de la mediana.
 
@@ -655,23 +692,25 @@ En la JVM clásica, el p99 (en morado) y el máximo superan los 2 s mientras dur
 
 Resultados de referencia incluidos en el repositorio. La versión generada automáticamente está en `benchmarks/comparison-baseline-stress.md`, y cada escenario tiene su informe HTML completo en `benchmarks/<Escenario>/index.html`.
 
-Resultados obtenidos con Java 26 (JVM), GraalVM 25 (nativo) y Spring Boot 4.1.1, con 1 CPU y 500 MB por contenedor.
+Resultados obtenidos con Java 27 (JVM), GraalVM 25 (nativo) y Spring Boot 4.1.2, con 1 CPU y 500 MB por contenedor. Las dos variantes JVM envían sus trazas al OpenTelemetry Collector durante la prueba (el binario nativo no lleva agente), así que su resultado incluye el coste del tracing.
 
 **Baseline** (9 240 peticiones por runtime)
 
 | Runtime | KO | Media (ms) | p95 (ms) | p99 (ms) | req/s |
 |---|---:|---:|---:|---:|---:|
-| JVM clásica | 0 % | 61 | 178 | 286 | 288,75 |
-| JVM + Virtual Threads | 0 % | 56 | 195 | 314 | 288,75 |
-| Nativo + Virtual Threads | 0 % | 29 | 50 | 57 | 288,75 |
+| JVM clásica | 0 % | 93 | 265 | 403 | 288,75 |
+| JVM + Virtual Threads | 0 % | 61 | 224 | 287 | 288,75 |
+| Nativo + Virtual Threads | 0 % | 29 | 50 | 56 | 288,75 |
 
 **Stress** (36 960 peticiones por runtime)
 
 | Runtime | KO | Media (ms) | p95 (ms) | p99 (ms) | req/s |
 |---|---:|---:|---:|---:|---:|
-| JVM clásica | 0 % | 563 | 955 | 1 439 | 821,33 |
-| JVM + Virtual Threads | 0 % | 149 | 446 | 622 | 880,00 |
-| Nativo + Virtual Threads | 0 % | 32 | 57 | 98 | 859,53 |
+| JVM clásica | 0 % | 1 129 | 1 821 | 2 482 | 586,67 |
+| JVM + Virtual Threads | 8,47 % | 1 052 | 2 347 | 8 001 | 568,62 |
+| Nativo + Virtual Threads | 0 % | 31 | 55 | 84 | 859,53 |
+
+Los 3 131 KO de la JVM con Virtual Threads son 1 243 *timeouts* de 8 s y 1 888 respuestas 404: cuando el alta de un artículo no llega a tiempo, la lectura, el ajuste y el borrado posteriores de ese mismo artículo ya no lo encuentran. Es decir, los 404 son consecuencia de los *timeouts*, no un error de la aplicación.
 
 > **Por qué las req/s del baseline son idénticas.** La simulación usa un modelo de inyección **abierto**: Gatling decide cuántos usuarios llegan por segundo, con independencia de lo rápido que responda el servidor. Si ningún runtime se satura, todos procesan la misma tasa. Las req/s solo se separan cuando el sistema no da abasto y la prueba se alarga, que es lo que ocurre en stress.
 
@@ -741,50 +780,17 @@ Detecta problemas que solo aparecen tras horas de funcionamiento: fugas de memor
 
 ---
 
-## 15. Troubleshooting
-
-### `Connection refused` durante stress
-
-- **Síntoma:** el KO sube con errores de conexión.
-- **Causa típica:** saturación del runtime o del conector HTTP.
-- **Qué revisar:** que Docker esté estable, los límites de `docker-compose.yml` y que no queden puertos ocupados por ejecuciones anteriores (`docker compose down --remove-orphans`).
-- **Acción:** repite solo el escenario fallido y baja temporalmente `gatling.rampUsers` para confirmar que es saturación.
-
-### `Request timeout` (KO con tiempos altos)
-
-- **Síntoma:** el p99 se dispara y aparecen timeouts.
-- **Causa típica:** colas internas largas o CPU saturada.
-- **Acción:** usa baseline como referencia de salud y sube la carga de stress de forma progresiva hasta encontrar el punto de ruptura.
-
-### Resultados muy distintos entre ejecuciones
-
-Normalmente se debe al ruido del entorno local (procesos en segundo plano, E/S, imágenes sin calentar). Repite el mismo escenario 2 o 3 veces y compara tendencias.
-
-### El baseline ya tiene KO
-
-Antes de comparar runtimes hay que estabilizar el entorno: reduce la carga del baseline hasta recuperar un KO cercano a 0 % en los tres runtimes.
-
-### Gatling falla con `IllegalAccessException … does not open java.lang`
-
-Gatling 3.16 necesita `--add-opens=java.base/java.lang=ALL-UNNAMED` con Java 26. `AbstractPerformanceIT` y `jbang simulate` ya lo incluyen. Si lanzas Gatling de otra forma, añádelo tú.
-
-### No aparece el informe HTML
-
-Comprueba la salida de failsafe en `target/failsafe-reports/` y que el test no haya fallado antes de terminar Gatling. Empieza por un único baseline (`mvn -Dit.test=ClassicBaselinePerformanceIT verify`).
-
----
-
-## 16. Conclusiones
+## 15. Conclusiones
 
 Con los resultados obtenidos en mano, estas son las lecciones principales del tutorial:
 
-1. **Con carga normal, los tres runtimes cumplen.** En baseline ninguno tiene errores y todos sirven la misma tasa de peticiones. La diferencia está en la cola de latencia: el binario nativo mantiene el p99 en 57 ms, frente a ~300 ms en las dos variantes JVM.
+1. **Con carga normal, los tres runtimes cumplen.** En baseline ninguno tiene errores y todos sirven la misma tasa de peticiones. La diferencia está en la cola de latencia: el binario nativo mantiene el p99 en 56 ms, frente a 287 ms (JVM con Virtual Threads) y 403 ms (JVM clásica).
 
-2. **Los Virtual Threads no aceleran una petición individual; aumentan la capacidad de espera concurrente.** En baseline, la JVM clásica y la JVM con Virtual Threads se comportan casi igual. En stress, con 1 320 usuarios llegando en unos 40 segundos, el pool de 200 hilos de la JVM clásica genera cola: su p99 llega a 1,4 s. Con Virtual Threads, las esperas bloqueantes de `FakeDbService` ya no ocupan hilos del sistema operativo, y el p99 baja a 622 ms con mayor throughput.
+2. **Los Virtual Threads no aceleran una petición individual, y en stress tampoco garantizan más estabilidad.** En baseline las dos JVM se comportan de forma parecida. En stress, con 1 320 usuarios llegando en unos 40 segundos sobre 1 CPU, la JVM clásica encola peticiones en su pool de 200 hilos (p99 de 2,5 s) pero las acaba sirviendo todas. La JVM con Virtual Threads admite más peticiones a la vez (hasta `max-connections: 600`), y con la CPU saturada muchas no terminan en 8 s: 8,47 % de KO y p99 de 8 s. Quitar el límite de hilos no crea CPU; solo mueve el cuello de botella.
 
-3. **El binario nativo es el que mejor se comporta en este escenario.** Apenas se degrada de baseline a stress (p99 de 57 → 98 ms). La explicación más probable es que con 1 CPU y pruebas de pocos minutos la JVM dedica parte de esa única CPU a compilar código con el JIT mientras atiende tráfico, y el binario nativo, compilado por adelantado, no paga ese coste. En pruebas largas (soak), con la JVM ya caliente, la distancia debería reducirse, y conviene medirlo antes de generalizar.
+3. **El binario nativo es el que mejor se comporta en este escenario.** Apenas se degrada de baseline a stress (p99 de 56 → 84 ms) y no tiene errores. Dos causas probables: con 1 CPU y pruebas de pocos minutos la JVM dedica parte de esa única CPU a compilar con el JIT mientras atiende tráfico, y en esta configuración las dos JVM además llevan el agente de OpenTelemetry y exportan trazas, mientras que el nativo no. En pruebas largas (soak), y sin agente, la distancia debería reducirse; conviene medirlo antes de generalizar.
 
-4. **La configuración importa tanto como el runtime.** Los límites de admisión (`max-connections`, `accept-count`) y el fail-fast del pool forman parte del resultado. Con Java 25 y Spring Boot 4.0.6, la JVM con Virtual Threads llegaba a un 8,2 % de KO en stress. Con Java 26 y Spring Boot 4.1.1, la misma configuración no tiene errores. Cada cambio de versión, de JDK o de framework, merece su propio baseline.
+4. **La configuración y el entorno importan tanto como el runtime.** Los límites de admisión (`max-connections`, `accept-count`), el fail-fast del pool y la observabilidad forman parte del resultado. Con Java 26 y Spring Boot 4.1.1, sin exportar trazas, la JVM con Virtual Threads no tenía errores en stress (p99 de 622 ms); con Java 27, Spring Boot 4.1.2 y el tracing activo llega al 8,47 % de KO. Sin el envío de trazas, en la misma máquina, se queda en un 2,73 %. Cada cambio de versión, de JDK, de framework o de instrumentación merece su propio baseline.
 
 5. **El método es más valioso que el «ganador».** Una comparación solo es justa si la simulación es determinista, los recursos son idénticos y las métricas se leen en orden: KO → p95/p99 → req/s. Estos números corresponden a una sola ejecución en un equipo concreto. Repite las pruebas, observa la tendencia y valida en un entorno parecido al de producción antes de decidir.
 

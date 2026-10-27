@@ -1,5 +1,5 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
-//JAVA 26+
+//JAVA 27+
 //SOURCES ../src/test/java/com/example/tutorialgatling/perf/ComparisonReportGenerator.java
 
 import com.example.tutorialgatling.perf.ComparisonReportGenerator;

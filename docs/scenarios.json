@@ -1,0 +1,56 @@
+{ "scenarios": [
+  { "name": "classic-jvm-observability",
+    "compose": { "services": ["otel-collector", "jaeger", "prometheus", "grafana", "app-classic"], "build": true },
+    "steps": [
+      { "name": "list items", "http": { "url": "http://localhost:8080/api/crud/items" }, "expect": { "status": 200 },
+        "retry": { "times": 30, "delaySeconds": 2 } },
+      { "name": "create item", "http": { "url": "http://localhost:8080/api/crud/items",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"name\":\"n-${ts}\",\"description\":\"d\",\"price\":1.5,\"category\":\"c\",\"stock\":3}" },
+        "expect": { "status": 201, "contains": ["n-${ts}"] }, "save": { "id": "/id" } },
+      { "name": "get created", "http": { "url": "http://localhost:8080/api/crud/items/${id}" },
+        "expect": { "status": 200, "contains": ["n-${ts}"] } },
+      { "name": "threads live metric", "http": { "url": "http://localhost:8080/actuator/metrics/jvm.threads.live" },
+        "expect": { "status": 200, "contains": ["jvm.threads.live"] } },
+      { "name": "jaeger has classic service", "http": { "url": "http://localhost:16686/api/v3/services" },
+        "expect": { "status": 200, "contains": ["tutorial-gatling-classic"] }, "retry": { "times": 20, "delaySeconds": 3 } },
+      { "name": "prometheus scrapes app", "http": { "url": "http://localhost:9090/api/v1/targets" },
+        "expect": { "status": 200, "contains": ["app-classic", "\"health\":\"up\""] }, "retry": { "times": 20, "delaySeconds": 3 } },
+      { "name": "grafana health", "http": { "url": "http://localhost:3000/api/health" },
+        "expect": { "status": 200, "contains": ["ok"] }, "retry": { "times": 20, "delaySeconds": 3 } }
+    ] },
+  { "name": "virtual-threads",
+    "compose": { "services": ["otel-collector", "jaeger", "app-vt"], "build": true },
+    "steps": [
+      { "name": "list items", "http": { "url": "http://localhost:8081/api/crud/items" }, "expect": { "status": 200 },
+        "retry": { "times": 30, "delaySeconds": 2 } },
+      { "name": "create item", "http": { "url": "http://localhost:8081/api/crud/items",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"name\":\"vt-${ts}\",\"description\":\"d\",\"price\":1.5,\"category\":\"c\",\"stock\":3}" },
+        "expect": { "status": 201, "contains": ["vt-${ts}"] } },
+      { "name": "threads live metric", "http": { "url": "http://localhost:8081/actuator/metrics/jvm.threads.live" },
+        "expect": { "status": 200, "contains": ["jvm.threads.live"] } },
+      { "name": "jaeger has vt service", "http": { "url": "http://localhost:16686/api/v3/services" },
+        "expect": { "status": 200, "contains": ["tutorial-gatling-vt"] }, "retry": { "times": 20, "delaySeconds": 3 } }
+    ] },
+  { "name": "native-image",
+    "compose": { "services": ["app-native-vt"], "build": true },
+    "steps": [
+      { "name": "list items", "http": { "url": "http://localhost:8082/api/crud/items" }, "expect": { "status": 200 },
+        "retry": { "times": 30, "delaySeconds": 2 } },
+      { "name": "started message in logs", "run": "docker compose logs app-native-vt",
+        "expect": { "exit": 0, "contains": ["Started"] } },
+      { "name": "only the binary in /app", "run": "MSYS_NO_PATHCONV=1 docker compose exec app-native-vt ls -la /app",
+        "expect": { "exit": 0, "contains": ["tutorial-gatling"], "notContains": [".jar"] } }
+    ] },
+  { "name": "smoke-simulation",
+    "start": [
+      { "name": "app", "run": "mvn -q -DskipTests package && java -jar target/tutorial-gatling-0.0.1-SNAPSHOT.jar",
+        "ready": { "http": "http://localhost:8080/actuator/health", "status": 200, "timeout": 300 } } ],
+    "steps": [
+      { "name": "jbang simulate smoke", "run": "jbang simulate --profile smoke", "timeout": 600,
+        "expect": { "exit": 0, "contains": ["create-item", "> request count", "Reports generated"] } },
+      { "name": "html report written", "run": "find target/gatling-jbang -name index.html",
+        "expect": { "exit": 0, "contains": ["index.html"] } }
+    ] }
+] }

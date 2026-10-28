@@ -105,7 +105,7 @@ Un ejemplo para decidir: el runtime A tiene p95 bajo, 0 % de KO y req/s alto; el
 | Docker Desktop / Docker Engine | Reciente, con Compose v2 | Ejecutar cada runtime con los mismos límites de CPU y memoria |
 | [JBang](https://www.jbang.dev) | Opcional | Lanzar simulaciones y utilidades sin Maven |
 
-> **Nota sobre el binario nativo.** GraalVM Community no publica `native-image` para cada versión «feature» del JDK: la última disponible es la de **JDK 25 (LTS)**. Por eso el perfil Maven `native` compila con `release 25` y la imagen `Dockerfile.native` usa `ghcr.io/graalvm/native-image-community:25`. El resto del proyecto (JVM clásica, Virtual Threads, tests y Gatling) usa **Java 26**. El código no usa APIs exclusivas de Java 26, así que el mismo código fuente sirve para ambos.
+> **Nota sobre el binario nativo.** GraalVM Community no publica `native-image` para cada versión «feature» del JDK: la última disponible es la de **JDK 25 (LTS)**. Por eso el perfil Maven `native` compila con `release 25` y la imagen `Dockerfile.native` usa `ghcr.io/graalvm/native-image-community:25`. El resto del proyecto (JVM clásica, Virtual Threads, tests y Gatling) usa **Java 27**. El código no usa APIs posteriores a Java 25, así que el mismo código fuente sirve para ambos.
 
 Para obtener resultados más consistentes:
 

@@ -204,11 +204,6 @@ public class FakeDbService {
         }
     }
 
-    /** Total number of stored items (equivalent to COUNT(*)). */
-    public int count() {
-        return store.size();
-    }
-
     /** Connection pool statistics for the metrics endpoint. */
     public Map<String, Object> poolStats() {
         return Map.of(

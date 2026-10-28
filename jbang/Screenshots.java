@@ -1,7 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 21+
-//DEPS com.microsoft.playwright:playwright:1.63.0
-//DEPS com.google.code.gson:gson:2.14.0
+//DEPS com.microsoft.playwright:playwright:1.64.0
+//DEPS com.google.code.gson:gson:2.15.0
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;

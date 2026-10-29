@@ -321,7 +321,7 @@ El perfil Maven `native` es la pieza central: define cómo se compila el binario
             <plugin>
                 <groupId>org.graalvm.buildtools</groupId>
                 <artifactId>native-maven-plugin</artifactId>
-                <version>1.1.17</version>
+                <version>1.1.18</version>
                 <extensions>true</extensions>
                 <configuration>
                     <quickBuild>${quickBuild}</quickBuild>
@@ -616,7 +616,7 @@ El informe tiene dos pestañas: **Global**, con el agregado de todas las peticio
 
 ![Vista general del informe Gatling](docs/img/gatling/report-overview.png)
 
-- **Response Time Ranges:** reparte las peticiones en tramos de tiempo (por defecto < 800 ms, 800–1 200 ms y ≥ 1 200 ms) más las fallidas. Los umbrales se configuran en `gatling.conf` (`charting.indicators`).
+- **Response Time Ranges:** reparte las peticiones en tramos de tiempo (por defecto < 800 ms, 800–1 200 ms y ≥ 1 200 ms) más las fallidas. Los umbrales se configuran en la configuración de Gatling (propiedad `charting.indicators`, que este proyecto no cambia).
 - **Number of requests:** cada sector es una petición del escenario, en verde las OK y en rojo las KO.
 - **Run Information:** la duración y la descripción de la ejecución. La descripción es el valor que `AbstractPerformanceIT` pasa con `-rd`, por ejemplo `jvm-virtual-threads-stress`.
 

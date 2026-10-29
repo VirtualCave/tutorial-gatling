@@ -1,6 +1,12 @@
 # Build output (Maven, JBang simulations, native binaries)
 target/
 
+build/
+out/
+*.class
+*.log
+.env
+
 # IDEs
 .idea/
 *.iml
@@ -15,6 +21,7 @@ target/
 # OS files
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Note: the Gatling reports under benchmarks/ are versioned on purpose,
 # so readers can open them without running the whole suite.

@@ -1,7 +1,10 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 21+
 
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,14 +29,17 @@ import java.util.stream.Stream;
  * <p>
  * Files named {@code palette.d2} or starting with {@code _} are shared includes, not diagrams.
  * Only diagrams whose source (or a shared include) is newer than their SVG are rendered, in parallel,
- * each with a PNG preview in {@code target/diagram-previews}.
+ * each with a PNG preview in {@code target/diagram-previews}, printed as {@code Preview: <path>}: open those.
+ * The labels of the diagrams rendered now are also checked for lines longer than 30 characters, which make wide
+ * boxes; that is a warning, not a problem, because some labels cannot be broken.
  * Every diagram is then checked, rendered now or not:
  * <ul>
  *   <li>its SVG uses only the palette colours,</li>
  *   <li>its preview is not too wide to read once the README scales it down,</li>
  *   <li>its diamonds have an explicit fill (D2 otherwise fills them with navy and hides the label).</li>
  * </ul>
- * Exits with 1 if a diagram fails to render or a check fails.
+ * Exits with 1 if a diagram fails to render or a check fails, and when there is no {@code docs/diagrams} folder
+ * or no {@code d2}.
  * <p>
  * Usage: {@code jbang diagrams [--all] [--no-preview]}
  */
@@ -62,9 +68,24 @@ public class Diagrams {
     /** D2 renders PNG previews at twice the size of the SVG viewBox. */
     private static final int PNG_SCALE = 2;
 
+    /** Characters per label line above which the node or edge label becomes a wide box. */
+    private static final int MAX_LABEL_LINE = 30;
+
+    /** Keys whose values are not labels; a statement with one of them in its path is not a label. */
+    private static final Set<String> NOT_LABELS = Set.of("shape", "class", "classes", "style", "vars", "direction",
+            "near", "icon", "link", "tooltip", "width", "height", "top", "left", "constraint", "grid-rows",
+            "grid-columns", "grid-gap", "vertical-gap", "horizontal-gap", "source-arrowhead", "target-arrowhead");
+
     public static void main(String[] args) throws Exception {
+        // preview paths can have accents: print them as UTF-8 whatever the console default is
+        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8));
         boolean all = List.of(args).contains("--all");
         boolean preview = !List.of(args).contains("--no-preview");
+        if (!Files.isDirectory(SOURCE_DIR)) {
+            System.out.println("No " + SOURCE_DIR + " folder in " + Path.of("").toAbsolutePath()
+                    + ": run jbang diagrams from the root of a repository with diagrams.");
+            System.exit(1);
+        }
         Files.createDirectories(OUTPUT_DIR);
         if (preview) {
             Files.createDirectories(PREVIEW_DIR);
@@ -93,12 +114,18 @@ public class Diagrams {
             }
         }
 
+        if (!stale.isEmpty() && !d2Installed()) {
+            System.out.println("d2 is not on the PATH: install it (https://d2lang.com), open a new terminal and run this again.");
+            System.exit(1);
+        }
+
         List<String> problems = Collections.synchronizedList(new ArrayList<>());
+        List<Path> previews = Collections.synchronizedList(new ArrayList<>());
         try (ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors())) {
             List<Future<?>> tasks = new ArrayList<>();
             for (Path source : stale) {
                 tasks.add(executor.submit((Callable<Void>) () -> {
-                    render(source, preview, problems);
+                    render(source, preview, problems, previews);
                     return null;
                 }));
             }
@@ -111,21 +138,71 @@ public class Diagrams {
             checkColours(source, problems);
             checkWidth(source, problems);
         }
+        List<String> warnings = new ArrayList<>();
+        for (Path source : stale) {
+            checkLabels(source, warnings);
+        }
 
         problems.stream().sorted().forEach(System.out::println);
+        warnings.forEach(System.out::println);
+        previews.stream().sorted().forEach(png -> System.out.println("Preview: " + png));
         System.out.printf(Locale.ROOT, "Rendered %d of %d diagram(s) (%d up to date), %d problem(s).%n",
                 stale.size(), sources.size(), sources.size() - stale.size(), problems.size());
         System.exit(problems.isEmpty() ? 0 : 1);
     }
 
-    private static void render(Path source, boolean preview, List<String> problems) throws Exception {
+    private static void render(Path source, boolean preview, List<String> problems, List<Path> previews) throws Exception {
         String name = source.getFileName().toString();
         Path svg = OUTPUT_DIR.resolve(svgName(source)).toAbsolutePath();
         if (!d2(name, svg, problems)) {
             return;
         }
         if (preview) {
-            d2(name, PREVIEW_DIR.resolve(name.replaceFirst("\\.d2$", ".png")).toAbsolutePath(), problems);
+            Path png = PREVIEW_DIR.resolve(name.replaceFirst("\\.d2$", ".png")).toAbsolutePath();
+            if (d2(name, png, problems)) {
+                previews.add(png);
+            }
+        }
+    }
+
+    /** A warning per label with a line longer than MAX_LABEL_LINE; D2 writes line breaks as \n inside the label. */
+    private static void checkLabels(Path source, List<String> warnings) throws IOException {
+        for (Assignment assignment : assignments(Files.readString(source))) {
+            if (!isLabel(assignment)) {
+                continue;
+            }
+            int longest = 0;
+            for (String line : assignment.value().split("\\\\n")) {
+                String shown = line.replace("\\\"", "\"").strip();
+                longest = Math.max(longest, shown.codePointCount(0, shown.length()));
+            }
+            if (longest > MAX_LABEL_LINE) {
+                warnings.add(source.getFileName() + ":" + assignment.line() + ": label line of " + longest
+                        + " chars; break it with \\n");
+            }
+        }
+    }
+
+    /**
+     * Node, container and edge labels ({@code x: "..."}, {@code x.label: "..."}, {@code a -> b: "..."});
+     * not styles, classes, variables, keywords, globs, imports or block strings ({@code |md ...|}).
+     */
+    private static boolean isLabel(Assignment assignment) {
+        String value = assignment.value();
+        if (value.isEmpty() || value.startsWith("|") || value.startsWith("@") || value.equals("null")
+                || assignment.path().contains("*")) {
+            return false;
+        }
+        return Stream.of(assignment.path().split("\\.")).map(String::strip).noneMatch(NOT_LABELS::contains);
+    }
+
+    private static boolean d2Installed() throws InterruptedException {
+        try {
+            Process process = new ProcessBuilder("d2", "--version").redirectErrorStream(true).start();
+            process.getInputStream().readAllBytes();
+            return process.waitFor() == 0;
+        } catch (IOException e) {
+            return false;
         }
     }
 
@@ -239,8 +316,10 @@ public class Diagrams {
                 }
                 case '#' -> inComment = true;
                 case '{' -> {
-                    scope.add(splitKeyValue(statement.toString())[0]);
-                    statement.setLength(0);
+                    String key = splitKeyValue(statement.toString())[0];
+                    // "x: label {...}" also sets x's label: keep it before the block opens
+                    addAssignment(result, scope, statement, statementLine);
+                    scope.add(key);
                 }
                 case '}' -> {
                     addAssignment(result, scope, statement, statementLine);
@@ -249,7 +328,12 @@ public class Diagrams {
                     }
                 }
                 case '\n', ';' -> addAssignment(result, scope, statement, statementLine);
-                default -> statement.append(c);
+                default -> {
+                    // indentation is not part of the statement, so an indented statement gets its own line number
+                    if (!statement.isEmpty() || !Character.isWhitespace(c)) {
+                        statement.append(c);
+                    }
+                }
             }
             if (c == '\n') {
                 line++;
@@ -263,7 +347,7 @@ public class Diagrams {
         String text = statement.toString().strip();
         statement.setLength(0);
         String[] keyValue = splitKeyValue(text);
-        if (text.isEmpty() || text.startsWith("...") || keyValue.length < 2) {
+        if (text.isEmpty() || text.startsWith("...") || keyValue.length < 2 || keyValue[1].isEmpty()) {
             return;
         }
         List<String> path = new ArrayList<>(scope);

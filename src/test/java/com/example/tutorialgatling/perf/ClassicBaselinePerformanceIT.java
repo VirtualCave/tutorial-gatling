@@ -8,7 +8,6 @@ class ClassicBaselinePerformanceIT extends AbstractPerformanceIT {
     void classicJvmBaselinePerformance() throws Exception {
         try {
             composeUp("otel-collector", "jaeger", "app-classic");
-            waitForHealth("http://localhost:8080/actuator/health");
             runGatling(
                     "com.example.tutorialgatling.load.CrudSimulation",
                     "classic-jvm-baseline",

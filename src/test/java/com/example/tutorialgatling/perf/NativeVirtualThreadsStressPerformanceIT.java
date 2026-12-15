@@ -8,7 +8,6 @@ class NativeVirtualThreadsStressPerformanceIT extends AbstractPerformanceIT {
     void nativeVirtualThreadsStressPerformance() throws Exception {
         try {
             composeUp("app-native-vt");
-            waitForHealth("http://localhost:8082/actuator/health");
             runGatling(
                     "com.example.tutorialgatling.load.CrudSimulation",
                     "native-virtual-threads-stress",

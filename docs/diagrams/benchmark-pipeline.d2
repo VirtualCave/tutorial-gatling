@@ -4,15 +4,15 @@ direction: down
 
 it: "Cada *PerformanceIT (x6)" {
   direction: right
-  up: "docker compose up\n--build <servicio>"
-  health: "Espera /actuator/health\n= UP"
+  up: "docker compose up -d\n--build <servicio>"
+  health: "--wait: espera a que\nel healthcheck pase"
   run: "Ejecuta Gatling\n(perfil baseline o stress)" {class: accent}
-  move: "Mueve el informe a\nbenchmarks/<Escenario>"
+  move: "Mueve el informe a\ntarget/benchmarks/<Escenario>"
   down: "docker compose down"
   up -> health -> run -> move -> down
 }
 
 report: "Fase verify:\nComparisonReportGenerator" {shape: rectangle}
-md: "benchmarks/comparison-baseline-stress.md" {shape: page}
+md: "target/benchmarks/\ncomparison-baseline-stress.md" {shape: page}
 
 it -> report -> md

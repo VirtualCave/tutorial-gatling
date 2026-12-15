@@ -2,7 +2,7 @@
   "aliases": {
     "simulate": {
       "script-ref": "jbang/Simulate.java",
-      "description": "Runs the CRUD Gatling simulation against a running application (smoke, baseline or stress)."
+      "description": "Runs the CRUD Gatling simulation against a running application (smoke, baseline, stress or the New Year chimes)."
     },
     "compare": {
       "script-ref": "jbang/Compare.java",

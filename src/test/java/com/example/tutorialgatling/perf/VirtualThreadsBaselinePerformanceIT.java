@@ -8,7 +8,6 @@ class VirtualThreadsBaselinePerformanceIT extends AbstractPerformanceIT {
     void virtualThreadsBaselinePerformance() throws Exception {
         try {
             composeUp("otel-collector", "jaeger", "app-vt");
-            waitForHealth("http://localhost:8081/actuator/health");
             runGatling(
                     "com.example.tutorialgatling.load.CrudSimulation",
                     "jvm-virtual-threads-baseline",

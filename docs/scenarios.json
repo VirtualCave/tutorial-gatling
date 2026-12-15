@@ -2,8 +2,7 @@
   { "name": "classic-jvm-observability",
     "compose": { "services": ["otel-collector", "jaeger", "prometheus", "grafana", "app-classic"], "build": true },
     "steps": [
-      { "name": "list items", "http": { "url": "http://localhost:8080/api/crud/items" }, "expect": { "status": 200 },
-        "retry": { "times": 30, "delaySeconds": 2 } },
+      { "name": "list items", "http": { "url": "http://localhost:8080/api/crud/items" }, "expect": { "status": 200 } },
       { "name": "create item", "http": { "url": "http://localhost:8080/api/crud/items",
           "headers": { "Content-Type": "application/json" },
           "body": "{\"name\":\"n-${ts}\",\"description\":\"d\",\"price\":1.5,\"category\":\"c\",\"stock\":3}" },
@@ -22,8 +21,7 @@
   { "name": "virtual-threads",
     "compose": { "services": ["otel-collector", "jaeger", "app-vt"], "build": true },
     "steps": [
-      { "name": "list items", "http": { "url": "http://localhost:8081/api/crud/items" }, "expect": { "status": 200 },
-        "retry": { "times": 30, "delaySeconds": 2 } },
+      { "name": "list items", "http": { "url": "http://localhost:8081/api/crud/items" }, "expect": { "status": 200 } },
       { "name": "create item", "http": { "url": "http://localhost:8081/api/crud/items",
           "headers": { "Content-Type": "application/json" },
           "body": "{\"name\":\"vt-${ts}\",\"description\":\"d\",\"price\":1.5,\"category\":\"c\",\"stock\":3}" },
@@ -36,12 +34,15 @@
   { "name": "native-image",
     "compose": { "services": ["app-native-vt"], "build": true },
     "steps": [
-      { "name": "list items", "http": { "url": "http://localhost:8082/api/crud/items" }, "expect": { "status": 200 },
-        "retry": { "times": 30, "delaySeconds": 2 } },
+      { "name": "list items", "http": { "url": "http://localhost:8082/api/crud/items" }, "expect": { "status": 200 } },
+      { "name": "healthcheck reports healthy", "run": "docker compose ps app-native-vt",
+        "expect": { "exit": 0, "contains": ["(healthy)"] } },
       { "name": "started message in logs", "run": "docker compose logs app-native-vt",
         "expect": { "exit": 0, "contains": ["Started"] } },
       { "name": "only the binary in /app", "run": "MSYS_NO_PATHCONV=1 docker compose exec app-native-vt ls -la /app",
-        "expect": { "exit": 0, "contains": ["tutorial-gatling"], "notContains": [".jar"] } }
+        "expect": { "exit": 0, "contains": ["tutorial-gatling"], "notContains": [".jar"] } },
+      { "name": "chimes simulation", "run": "jbang simulate --url http://localhost:8082 --profile chimes", "timeout": 600,
+        "expect": { "exit": 0, "contains": ["create-item", "> request count", "Reports generated"] } }
     ] },
   { "name": "smoke-simulation",
     "start": [

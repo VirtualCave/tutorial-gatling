@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -19,7 +19,11 @@
     <properties>
         <java.version>27</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
-        <gatling.version>3.16.0</gatling.version>
+        <gatling.version>3.16.1</gatling.version>
+        <!-- Where the performance ITs write their Gatling reports and the comparison.
+             target/ by default, so an ordinary build never overwrites the versioned results;
+             -Dbenchmarks.publish=true (profile publish-benchmarks) writes to benchmarks/. -->
+        <benchmarks.dir>${project.build.directory}/benchmarks</benchmarks.dir>
     </properties>
 
     <dependencies>
@@ -82,8 +86,11 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.7.0</version>
                 <configuration>
+                    <systemPropertyVariables>
+                        <gatling.reportsDir>${benchmarks.dir}</gatling.reportsDir>
+                    </systemPropertyVariables>
                     <includes>
                         <include>**/*BaselinePerformanceIT.java</include>
                         <include>**/*StressPerformanceIT.java</include>
@@ -101,7 +108,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.6.4</version>
+                <version>3.8.0</version>
                 <executions>
                     <execution>
                         <id>generate-baseline-stress-comparison</id>
@@ -112,8 +119,8 @@
                         <configuration>
                             <mainClass>com.example.tutorialgatling.perf.ComparisonReportGenerator</mainClass>
                             <arguments>
-                                <argument>${project.basedir}/benchmarks</argument>
-                                <argument>${project.basedir}/benchmarks/comparison-baseline-stress.md</argument>
+                                <argument>${benchmarks.dir}</argument>
+                                <argument>${benchmarks.dir}/comparison-baseline-stress.md</argument>
                             </arguments>
                             <classpathScope>test</classpathScope>
                         </configuration>
@@ -124,6 +131,19 @@
     </build>
 
     <profiles>
+        <profile>
+            <!-- mvn verify -Dbenchmarks.publish=true replaces the versioned reports in benchmarks/ -->
+            <id>publish-benchmarks</id>
+            <activation>
+                <property>
+                    <name>benchmarks.publish</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <properties>
+                <benchmarks.dir>${project.basedir}/benchmarks</benchmarks.dir>
+            </properties>
+        </profile>
         <profile>
             <id>native</id>
             <properties>
@@ -139,7 +159,7 @@
                     <plugin>
                         <groupId>org.graalvm.buildtools</groupId>
                         <artifactId>native-maven-plugin</artifactId>
-                        <version>1.1.18</version>
+                        <version>1.1.21</version>
                         <extensions>true</extensions>
                         <configuration>
                             <quickBuild>${quickBuild}</quickBuild>

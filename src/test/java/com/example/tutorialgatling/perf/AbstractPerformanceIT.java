@@ -5,15 +5,9 @@ import org.junit.jupiter.api.Assertions;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -25,10 +19,13 @@ import java.util.stream.Stream;
 
 abstract class AbstractPerformanceIT {
 
-    private static final Duration HEALTH_TIMEOUT = Duration.ofMinutes(4);
+    /** Seconds {@code docker compose up --wait} waits for the healthchecks of docker-compose.yml. */
+    private static final String HEALTH_TIMEOUT_SECONDS = "240";
 
+    /** Builds and starts the services, and returns once every healthcheck reports healthy. */
     protected void composeUp(String... services) throws Exception {
-        List<String> command = new ArrayList<>(List.of("docker", "compose", "up", "-d", "--build"));
+        List<String> command = new ArrayList<>(List.of(
+                "docker", "compose", "up", "-d", "--build", "--wait", "--wait-timeout", HEALTH_TIMEOUT_SECONDS));
         command.addAll(List.of(services));
         runProcess(command, true);
     }
@@ -41,29 +38,6 @@ abstract class AbstractPerformanceIT {
         }
     }
 
-    protected void waitForHealth(String url) throws Exception {
-        Instant deadline = Instant.now().plus(HEALTH_TIMEOUT);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .timeout(Duration.ofSeconds(5))
-                .GET()
-                .build();
-
-        while (Instant.now().isBefore(deadline)) {
-            try (HttpClient client = HttpClient.newHttpClient()) {
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                if (response.statusCode() == 200 && response.body().contains("UP")) {
-                    return;
-                }
-            } catch (Exception ignored) {
-                // The service is not ready yet.
-            }
-            Thread.sleep(2000);
-        }
-
-        Assertions.fail("Timed out waiting for health endpoint: " + url);
-    }
-
     protected void runGatling(
             String simulationClass,
             String runDescription,
@@ -73,7 +47,8 @@ abstract class AbstractPerformanceIT {
     ) throws Exception {
         String javaExecutable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String classPath = System.getProperty("java.class.path");
-        Path reportsRoot = Path.of(System.getProperty("gatling.reportsDir", "benchmarks")).toAbsolutePath();
+        // target/benchmarks unless the build publishes to benchmarks/ (see benchmarks.dir in pom.xml)
+        Path reportsRoot = Path.of(System.getProperty("gatling.reportsDir", "target/benchmarks")).toAbsolutePath();
         Set<Path> directoriesBefore = listDirectories(reportsRoot);
 
         List<String> command = new ArrayList<>();

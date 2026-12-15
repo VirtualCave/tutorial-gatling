@@ -8,7 +8,6 @@ class VirtualThreadsStressPerformanceIT extends AbstractPerformanceIT {
     void virtualThreadsStressPerformance() throws Exception {
         try {
             composeUp("otel-collector", "jaeger", "app-vt");
-            waitForHealth("http://localhost:8081/actuator/health");
             runGatling(
                     "com.example.tutorialgatling.load.CrudSimulation",
                     "jvm-virtual-threads-stress",

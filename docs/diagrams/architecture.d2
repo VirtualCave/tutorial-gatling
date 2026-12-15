@@ -18,7 +18,7 @@ observability: "Observabilidad" {
   otel -> jaeger: trazas
 }
 
-reports: "benchmarks/\n<Escenario>/index.html" {shape: page}
+reports: "target/benchmarks/\n<Escenario>/index.html" {shape: page}
 comparison: "comparison-baseline-stress.md" {shape: page}
 
 runner -> compose: "1 · levanta un runtime"

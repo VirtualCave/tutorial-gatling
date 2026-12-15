@@ -9,6 +9,9 @@
     { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#ResponseTimeDistributionContainerId", "file": "report-distribution.png" },
     { "page": "benchmarks/ClassicStressPerformance/index.html", "selector": "#ResponseTimeContainerId", "file": "report-percentiles-classic-stress.png" },
     { "page": "benchmarks/NativeVirtualThreadsStressPerformance/index.html", "selector": "#ResponseTimeContainerId", "file": "report-percentiles-native-stress.png" },
-    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#RequestsContainerId", "file": "report-requests.png" }
+    { "page": "benchmarks/VirtualThreadsStressPerformance/index.html", "selector": "#RequestsContainerId", "file": "report-requests.png" },
+    { "page": "benchmarks/ChimesVirtualThreads/index.html", "selector": "#UserStartRateContainerId", "file": "chimes-user-start-rate.png" },
+    { "page": "benchmarks/ChimesVirtualThreads/index.html", "selector": "#ResponseTimeContainerId", "file": "chimes-percentiles.png" },
+    { "page": "benchmarks/ChimesVirtualThreads/index.html", "selector": "#ResponsesContainerId", "file": "chimes-responses.png" }
   ]
 }

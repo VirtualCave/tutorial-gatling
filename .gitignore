@@ -25,3 +25,5 @@ desktop.ini
 
 # Note: the Gatling reports under benchmarks/ are versioned on purpose,
 # so readers can open them without running the whole suite.
+# An interrupted run leaves its report under Gatling's default name instead.
+benchmarks/crudsimulation-*/

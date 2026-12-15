@@ -1,6 +1,7 @@
 package com.example.tutorialgatling.load;
 
 import io.gatling.javaapi.core.FeederBuilder;
+import io.gatling.javaapi.core.OpenInjectionStep;
 import io.gatling.javaapi.core.ScenarioBuilder;
 import io.gatling.javaapi.core.Simulation;
 import io.gatling.javaapi.http.HttpProtocolBuilder;
@@ -34,6 +35,16 @@ public class CrudSimulation extends Simulation {
     private final int iterationsPerUser = intProp("gatling.iterationsPerUser", 3);
     private final int pauseMinMillis    = intProp("gatling.pauseMinMillis", 20);
     private final int pauseMaxMillis    = intProp("gatling.pauseMaxMillis", 80);
+
+    // ── New Year's Eve chimes (optional injection profile) ─────────────────
+    // With chimes > 0 the at-once + ramp injection is replaced by one burst of
+    // chimeUsers per chime, chimeSeconds apart, and a midnight peak of peakUsers
+    // spread over peakSeconds right after the last chime.
+    private final int chimes            = intProp("gatling.chimes", 0);
+    private final int chimeUsers        = intProp("gatling.chimeUsers", 20);
+    private final int chimeSeconds      = intProp("gatling.chimeSeconds", 3);
+    private final int peakUsers         = intProp("gatling.peakUsers", 1000);
+    private final int peakSeconds       = intProp("gatling.peakSeconds", 10);
 
     // ── Available categories (emulate a multi-category catalogue) ──────────
     private static final String[] CATEGORIES = {
@@ -126,15 +137,34 @@ public class CrudSimulation extends Simulation {
 
     // ── Injection setup ───────────────────────────────────────────────────────
     {
-        setUp(
-                benchmark.injectOpen(
-                        atOnceUsers(atOnceUsers),
-                        rampUsers(rampUsers).during(Duration.ofSeconds(rampSeconds))
-                )
-        ).protocols(httpProtocol);
+        setUp(benchmark.injectOpen(injectionProfile())).protocols(httpProtocol);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /** Open injection: at-once + ramp by default, or the chimes and the midnight peak. */
+    private List<OpenInjectionStep> injectionProfile() {
+        List<OpenInjectionStep> steps = new ArrayList<>();
+        if (chimes <= 0) {
+            steps.add(atOnceUsers(atOnceUsers));
+            steps.add(rampUsers(rampUsers).during(Duration.ofSeconds(rampSeconds)));
+            return steps;
+        }
+        // A count of 0 skips its phase (Gatling rejects injection steps without users).
+        for (int chime = 1; chime <= chimes; chime++) {
+            if (chimeUsers > 0) {
+                steps.add(atOnceUsers(chimeUsers));
+            }
+            if (chime < chimes) {
+                steps.add(nothingFor(Duration.ofSeconds(chimeSeconds)));
+            }
+        }
+        // Midnight: everybody sends their greetings at the same time.
+        if (peakUsers > 0) {
+            steps.add(stressPeakUsers(peakUsers).during(Duration.ofSeconds(peakSeconds)));
+        }
+        return steps;
+    }
 
     /** Builds a list of maps with varied item data for the feeder. */
     private static List<Map<String, Object>> generateItems() {
